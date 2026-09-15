@@ -1,0 +1,30 @@
+diff --git a/sidemark.py b/sidemark.py
+index 7464d2f..d1dcf53 100755
+--- a/sidemark.py
++++ b/sidemark.py
+@@ -8645,3 +8645,15 @@ def _load_theme():
+-    omarchy = os.path.expanduser("~/.config/omarchy/current/theme/colors.toml")
+-    try:
+-        with open(omarchy) as f:
++    config_home = os.environ.get(
++        "XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
++    user_theme = os.environ.get(
++        "SIDEMARK_THEME_FILE", os.path.join(config_home, "sidemark", "theme.toml"))
++    theme_files = (
++        user_theme,
++        os.path.expanduser("~/.config/omarchy/current/theme/colors.toml"),
++    )
++    for theme_file in theme_files:
++        found = False
++        try:
++            f = open(theme_file)
++        except OSError:
++            continue
++        with f:
+@@ -8655,3 +8667,3 @@ def _load_theme():
+-        return defaults   # Omarchy wins outright
+-    except OSError:
+-        pass
++                        found = True
++        if found:
++            return defaults

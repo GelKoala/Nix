@@ -9,8 +9,6 @@
       niri
       appearance
       containers
-      hermes
-      opencode
       gaming
     ];
 
@@ -20,6 +18,7 @@
       niri
       daily-apps
       defaults
+      agents
       tools
       containers
       study

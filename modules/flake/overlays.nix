@@ -1,6 +1,8 @@
 { inputs, ... }:
 {
   flake.overlays.default = final: prev: {
+    hermes-agent = inputs.hermes-agent.packages.${prev.stdenv.hostPlatform.system}.default;
+    sidemark = final.callPackage ../../packages/sidemark/package.nix { };
     zen-browser = inputs.zen-browser.packages.${prev.stdenv.hostPlatform.system}.default;
     dolphin = prev.kdePackages.dolphin;
     unstable = import inputs.nixpkgs-unstable {

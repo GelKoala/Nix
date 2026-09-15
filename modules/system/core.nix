@@ -19,9 +19,6 @@
           "configuration.nix" = "sudo nvim modules/hosts/${host.flakeName}.nix";
           "home.nix" = "sudo nvim modules/hosts/${host.flakeName}.nix";
           sleep = "shutdown 120";
-          "hermes.default" = "hermes chat -m openrouter/owl-alpha";
-          "hermes.pro" = "hermes chat -m deepseek/deepseek-v4-pro";
-          "hermes.flash" = "hermes chat -m deepseek/deepseek-v4-flash";
         };
       in
       {

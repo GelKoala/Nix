@@ -18,6 +18,14 @@
             alsa.enable = true;
             alsa.support32Bit = true;
             pulse.enable = true;
+            extraConfig.pipewire-pulse."99-block-source-volume" = {
+              "pulse.rules" = [
+                {
+                  matches = [ { } ];
+                  actions.quirks = [ "block-source-volume" ];
+                }
+              ];
+            };
           };
           printing.enable = true;
           xserver.enable = true;

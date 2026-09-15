@@ -1,7 +1,10 @@
 { ... }:
 {
   flake.modules.homeManager.daily-apps =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
+    let
+      colors = config.lib.stylix.colors;
+    in
     {
       home.packages = with pkgs; [
         _7zz
@@ -9,9 +12,15 @@
         foot
         hello
         qimgv
+        sidemark
         unzip
         thunar
-        vesktop
+        (symlinkJoin {
+          name = "vesktop";
+          paths = [ vesktop ];
+          nativeBuildInputs = [ makeWrapper ];
+          postBuild = ''wrapProgram $out/bin/vesktop --add-flags "--disable-features=WebRtcAllowInputVolumeAdjustment"'';
+        })
         zathura
         jamesdsp
         keepassxc
@@ -41,6 +50,16 @@
         --ozone-platform-hint=auto
         --enable-features=UseOzonePlatform,WaylandWindowDecorations,VaapiVideoDecodeLinuxGL
         --password-store=kwallet6
+      '';
+
+      xdg.configFile."sidemark/theme.toml".text = ''
+        background = "#${colors.base00}"
+        foreground = "#${colors.base05}"
+        accent = "#${colors.base0D}"
+        color1 = "#${colors.base08}"
+        color3 = "#${colors.base0A}"
+        color6 = "#${colors.base0C}"
+        color8 = "#${colors.base03}"
       '';
     };
 }
