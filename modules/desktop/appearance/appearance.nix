@@ -12,7 +12,7 @@
       user = config.revachol.user;
       colors = config.lib.stylix.colors;
       hex = color: "#${color}";
-      themesDirectory = ./_appearance/themes;
+      themesDirectory = ./_themes;
       themeFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".yaml" name) (
         builtins.readDir themesDirectory
       );
@@ -123,6 +123,8 @@
 
         home-manager.users.${user.username} = {
           home.file."/home/${user.username}/.gtkrc-2.0".force = lib.mkForce true;
+          # This generated file may be rewritten by desktop font settings.
+          xdg.configFile."fontconfig/conf.d/10-hm-fonts.conf".force = true;
 
           stylix.targets = {
             firefox.enable = false;

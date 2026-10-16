@@ -15,6 +15,7 @@
         sidemark
         unzip
         thunar
+        fluxer
         (symlinkJoin {
           name = "vesktop";
           paths = [ vesktop ];
@@ -22,6 +23,7 @@
           postBuild = ''wrapProgram $out/bin/vesktop --add-flags "--disable-features=WebRtcAllowInputVolumeAdjustment"'';
         })
         zathura
+        gearlever
         jamesdsp
         keepassxc
         quicksand
@@ -30,27 +32,21 @@
         kdePackages.ark
         protonmail-bridge
         zen-browser
-        unstable.vivaldi
+        vivaldi
       ];
 
       programs.kitty = {
         enable = true;
         font = {
           name = "JetBrainsMono Nerd Font";
-          size = 12;
+          size = 14;
         };
         settings = {
           confirm_os_window_close = 0;
           window_padding_width = 8;
-          background_opacity = "0.90";
+          background_opacity = "1";
         };
       };
-
-      xdg.configFile."vivaldi-flags.conf".text = ''
-        --ozone-platform-hint=auto
-        --enable-features=UseOzonePlatform,WaylandWindowDecorations,VaapiVideoDecodeLinuxGL
-        --password-store=kwallet6
-      '';
 
       xdg.configFile."sidemark/theme.toml".text = ''
         background = "#${colors.base00}"

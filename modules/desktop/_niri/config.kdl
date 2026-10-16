@@ -5,6 +5,9 @@ xwayland-satellite {
 spawn-at-startup "noctalia"
 spawn-at-startup "vesktop"
 spawn-at-startup "vivaldi"
+clipboard {
+    disable-primary
+}
     // spawn-at-startup "swaybg" "-i" "/storage/Media/sky.jpg" "-m" "fill"
 
 input {
@@ -37,9 +40,9 @@ layout {
     gaps 0
     default-column-width { proportion 0.5; }
     preset-column-widths {
-        proportion 0.33
+        proportion 0.3333
         proportion 0.5
-        proportion 0.66
+        proportion 0.6666
     }
     preset-window-heights {
         proportion 0.5
@@ -111,7 +114,7 @@ window-rule {
     default-column-width { fixed 823; }
     default-window-height { fixed 550; }
     geometry-corner-radius 5
-    opacity 0.9
+    opacity 1.0
     background-effect {
         xray true
     }

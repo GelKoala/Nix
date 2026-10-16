@@ -11,6 +11,15 @@
         ];
 
         security.rtkit.enable = true;
+        # Niri already uses GNOME Keyring. Keep the same secrets in Plasma,
+        # including Chromium's newer Secret portal encryption provider.
+        services.gnome.gnome-keyring.enable = true;
+        xdg.portal.config.kde = {
+          default = [ "kde" ];
+          "org.freedesktop.impl.portal.Settings" = [ "kde" "gtk" ];
+          "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+        };
+
         services = {
           pulseaudio.enable = false;
           pipewire = {
@@ -57,9 +66,17 @@
       };
 
     homeManager.environment =
-      { pkgs, ... }:
+      { lib, pkgs, ... }:
       {
         home.packages = with pkgs.kdePackages; [ kdf ];
+
+        # libsecret uses whoever owns org.freedesktop.secrets, regardless of
+        # --password-store. Leave that bus name to GNOME Keyring in both sessions.
+        home.activation.gnomeKeyringSecretService = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          run ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 \
+            --file kwalletrc --group org.freedesktop.secrets \
+            --key apiEnabled --type bool false
+        '';
 
         systemd.user.services."drkonqi-coredump-pickup" = {
           Unit.ConditionPathExists = "!/home";

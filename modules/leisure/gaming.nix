@@ -20,7 +20,12 @@
           inputs.nix-gaming.packages.${pkgs.stdenv.hostPlatform.system}.dxvk-nvapi-vkreflex-layer
         ];
       };
-
+      boot = {
+        kernelModules = ["ntsync"];
+        kernel.sysctl = {
+          "vm.max_map_count" = 1048576;
+        };
+      };
       programs = {
         steam = {
           enable = true;
@@ -115,6 +120,7 @@
         wine
         mission-center
         htop
+        liborbispkg-pkgtool
       ];
     };
 }

@@ -15,6 +15,7 @@
           ll = "ls -l";
           ".." = "cd ..";
           nix-rebuild = "sudo nixos-rebuild switch --flake .#${host.flakeName}";
+          update = "nix flake update --flake /home/${user.username}/.revachol";
           revachol = "cd /home/${user.username}/.revachol";
           "configuration.nix" = "sudo nvim modules/hosts/${host.flakeName}.nix";
           "home.nix" = "sudo nvim modules/hosts/${host.flakeName}.nix";
@@ -61,6 +62,10 @@
           };
 
           programs = {
+            appimage = {
+              enable = true;
+              binfmt = true;
+            };
             zsh = {
               enable = true;
               shellAliases = aliases;
