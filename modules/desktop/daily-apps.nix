@@ -1,5 +1,10 @@
 { ... }:
 {
+  flake.modules.nixos.daily-apps.programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
   flake.modules.homeManager.daily-apps =
     { config, pkgs, ... }:
     let
@@ -28,7 +33,8 @@
         keepassxc
         quicksand
         innoextract
-        unstable.croc
+        opentabletdriver
+        croc
         kdePackages.ark
         protonmail-bridge
         zen-browser
@@ -38,7 +44,7 @@
       programs.kitty = {
         enable = true;
         font = {
-          name = "JetBrainsMono Nerd Font";
+          name = "Fira-code";
           size = 14;
         };
         settings = {

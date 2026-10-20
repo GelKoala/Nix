@@ -21,7 +21,7 @@
         ];
       };
       boot = {
-        kernelModules = ["ntsync"];
+        kernelModules = [ "ntsync" ];
         kernel.sysctl = {
           "vm.max_map_count" = 1048576;
         };

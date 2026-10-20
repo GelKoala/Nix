@@ -1,7 +1,12 @@
 { ... }:
 {
   flake.modules.nixos.appearance =
-    { config, lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       cfg = config.revachol.appearance;
       themesDirectory = ./_themes;
@@ -15,11 +20,19 @@
         theme = lib.mkOption {
           type = lib.types.enum themes;
           default = "min-dark";
-          description = "Tema bosta.";
+          description = "Tema Base16 compartilhado pelo desktop.";
         };
       };
 
       config = {
+        fonts.packages = with pkgs; [
+          libron
+          fira-code
+          jetbrains-mono
+          nerd-fonts.jetbrains-mono
+          spectral
+        ];
+
         stylix = {
           enable = true;
           autoEnable = true;
@@ -34,8 +47,8 @@
 
           fonts = {
             monospace = {
-              name = "JetBrainsMono Nerd Font";
-              package = pkgs.nerd-fonts.jetbrains-mono;
+              name = "Fira Code";
+              package = pkgs.fira-code;
             };
             sansSerif = {
               name = "Inter";

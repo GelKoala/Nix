@@ -1,4 +1,4 @@
-{ self, ... }:
+{ ... }:
 {
   flake.modules = {
     nixos.core =
@@ -11,16 +11,6 @@
       let
         host = config.revachol.host;
         user = config.revachol.user;
-        aliases = {
-          ll = "ls -l";
-          ".." = "cd ..";
-          nix-rebuild = "sudo nixos-rebuild switch --flake .#${host.flakeName}";
-          update = "nix flake update --flake /home/${user.username}/.revachol";
-          revachol = "cd /home/${user.username}/.revachol";
-          "configuration.nix" = "sudo nvim modules/hosts/${host.flakeName}.nix";
-          "home.nix" = "sudo nvim modules/hosts/${host.flakeName}.nix";
-          sleep = "shutdown 120";
-        };
       in
       {
         options.revachol = {
@@ -42,12 +32,6 @@
             nvtopPackages.amd
           ];
 
-          environment.shells = with pkgs; [
-            zsh
-            fish
-            bash
-          ];
-
           users = {
             defaultUserShell = pkgs.zsh;
             users.${user.username} = {
@@ -59,42 +43,6 @@
               ];
               packages = with pkgs; [ kdePackages.kate ];
             };
-          };
-
-          programs = {
-            appimage = {
-              enable = true;
-              binfmt = true;
-            };
-            zsh = {
-              enable = true;
-              shellAliases = aliases;
-            };
-            bash = {
-              enable = true;
-              shellAliases = aliases;
-            };
-          };
-
-          boot = {
-            loader = {
-              timeout = 2;
-              systemd-boot = {
-                enable = true;
-                configurationLimit = 10;
-              };
-              efi.canTouchEfiVariables = true;
-            };
-            kernelPackages = pkgs.linuxPackages_zen;
-            initrd.verbose = false;
-            plymouth.enable = true;
-            consoleLogLevel = 3;
-            kernelParams = [
-              "quiet"
-              "splash"
-              "loglevel=3"
-              "udev.log_priority=3"
-            ];
           };
 
           networking = {
@@ -122,34 +70,6 @@
             variant = "";
           };
           console.keyMap = "br-abnt2";
-
-          nix = {
-            gc = {
-              automatic = true;
-              dates = "weekly";
-              options = "--delete-older-than 7d";
-            };
-            optimise = {
-              automatic = true;
-              dates = [ "weekly" ];
-            };
-            settings = {
-              auto-optimise-store = true;
-              experimental-features = [
-                "nix-command"
-                "flakes"
-              ];
-              substituters = [ "https://nix-gaming.cachix.org" ];
-              trusted-public-keys = [
-                "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4="
-              ];
-            };
-          };
-
-          nixpkgs = {
-            overlays = [ self.overlays.default ];
-            config.allowUnfree = true;
-          };
 
           system.stateVersion = "25.11";
         };

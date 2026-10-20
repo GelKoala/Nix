@@ -10,7 +10,6 @@
         pnpm
         yarn
         nodejs_24
-        unstable.codex
         (py313.withPackages (ps: [
           ps.pypdf
         ]))

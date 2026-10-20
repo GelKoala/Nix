@@ -43,17 +43,6 @@
           swaybg
         ];
 
-        services = {
-          upower.enable = true;
-          power-profiles-daemon.enable = true;
-        };
-        hardware = {
-          bluetooth.enable = true;
-          i2c.enable = true;
-        };
-
-        users.users.${user.username}.extraGroups = [ "i2c" ];
-
         systemd.user.services.niri = {
           restartIfChanged = false;
           stopIfChanged = false;

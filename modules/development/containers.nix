@@ -2,7 +2,7 @@
 {
   flake.modules.nixos.containers = {
     virtualisation.podman.enable = true;
-    virtualisation.containers.registries.search = [ "docker.io" ];
+    virtualisation.containers.registries.settings.unqualified-search-registries = [ "docker.io" ];
   };
 
   flake.modules.homeManager.containers =

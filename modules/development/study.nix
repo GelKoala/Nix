@@ -5,16 +5,22 @@
     {
       programs.sioyek = {
         enable = true;
-        package = pkgs.unstable.sioyek;
+        package = pkgs.sioyek;
       };
 
       home.packages = with pkgs; [
-        obsidian
-        unstable.zed-editor
+        (obsidian.overrideAttrs (old: {
+          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ makeWrapper ];
+          postFixup = (old.postFixup or "") + ''
+            wrapProgram "$out/bin/obsidian" \
+              --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ stdenv.cc.cc.lib fontconfig ]}"
+          '';
+        }))
+        zed-editor
         siyuan
         speedcrunch
         xournalpp
-        unstable.anki
+        anki
       ];
     };
 }

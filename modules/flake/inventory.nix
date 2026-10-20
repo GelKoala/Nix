@@ -39,49 +39,5 @@ in
   config = {
     systems = lib.unique (map (host: host.system) (lib.attrValues config.revachol.inventory.hosts));
 
-    revachol.inventory = {
-      hosts.desktop = {
-        flakeName = "desktop";
-        system = "x86_64-linux";
-        hostname = "gelkola";
-        timezone = "America/Sao_Paulo";
-        locale = "pt_BR.UTF-8";
-        gpu = "amdgpu";
-        session = "niri";
-        user = "gelkola";
-      };
-
-      users.gelkola = {
-        username = "gelkola";
-        name = "GelKola";
-
-        apps = {
-          browser = {
-            package = "vivaldi";
-            desktop = "vivaldi.desktop";
-          };
-          fileManager = {
-            package = "dolphin";
-            desktop = "org.kde.dolphin.desktop";
-          };
-          pdf = {
-            package = "vivaldi";
-            desktop = "vivaldi.desktop";
-          };
-          imageViewer = {
-            package = "qimgv";
-            desktop = "qimgv.desktop";
-          };
-          musicPlayer = {
-            package = "pear-desktop";
-            desktop = "pear-desktop.desktop";
-          };
-          terminal = {
-            package = "kitty";
-            desktop = "kitty.desktop";
-          };
-        };
-      };
-    };
   };
 }

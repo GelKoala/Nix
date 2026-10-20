@@ -14,6 +14,8 @@
 
         stylix.targets = {
           firefox.enable = false;
+          # The palette and shell settings are managed explicitly in this feature.
+          noctalia.enable = false;
           kitty = {
             fonts.enable = false;
             opacity.enable = false;

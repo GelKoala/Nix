@@ -3,9 +3,15 @@
   flake.modules = {
     nixos.workstation.imports = with config.flake.modules.nixos; [
       core
+      boot
+      nix
+      shell
       hardware
       storage
-      environment
+      session
+      audio
+      devices
+      daily-apps
       niri
       appearance
       containers
@@ -14,7 +20,7 @@
 
     homeManager.workstation.imports = with config.flake.modules.homeManager; [
       core
-      environment
+      session
       niri
       daily-apps
       defaults

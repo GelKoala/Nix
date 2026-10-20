@@ -1,7 +1,7 @@
 { ... }:
 {
   flake.modules.homeManager.defaults =
-    { config, lib, ... }:
+    { config, ... }:
     let
       apps = config.revachol.user.apps;
       archiveManager = "org.kde.ark.desktop";

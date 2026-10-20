@@ -5,8 +5,8 @@
     {
       home.packages = with pkgs; [
         stremio-linux-shell
-        unstable.pear-desktop
-        unstable.spotify
+        pear-desktop
+        spotify
       ];
     };
 }
