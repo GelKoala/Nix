@@ -1,4 +1,7 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
+let
+  homeModule = config.flake.modules.homeManager.niri;
+in
 {
   flake.modules = {
     nixos.niri =
@@ -9,7 +12,6 @@
         ...
       }:
       let
-        host = config.revachol.host;
         user = config.revachol.user;
         sessionPath = "${
           lib.makeBinPath [
@@ -22,11 +24,11 @@
             pkgs.systemd
             pkgs.util-linux
           ]
-        }:/run/wrappers/bin:/run/current-system/sw/bin:/etc/profiles/per-user/${user.username}/bin:/home/${user.username}/.nix-profile/bin";
+        }:/run/wrappers/bin:/run/current-system/sw/bin:/etc/profiles/per-user/${user.username}/bin:${user.homeDirectory}/.nix-profile/bin";
       in
       {
         programs.niri.enable = true;
-        services.displayManager.defaultSession = host.session;
+        home-manager.sharedModules = [ homeModule ];
         environment.sessionVariables.XDG_MENU_PREFIX = "plasma-";
 
         environment.systemPackages = with pkgs; [
@@ -42,7 +44,6 @@
           upower
           swaybg
         ];
-
         systemd.user.services.niri = {
           restartIfChanged = false;
           stopIfChanged = false;
@@ -65,7 +66,14 @@
         imports = [ inputs.noctalia.homeModules.default ];
 
         xdg.configFile."niri/config.kdl".source =
-          config.lib.file.mkOutOfStoreSymlink "/home/${user.username}/.revachol/modules/desktop/_niri/config.kdl";
+          config.lib.file.mkOutOfStoreSymlink "${config.revachol.configDirectory}/modules/desktop/_niri/config.kdl";
+        xdg.configFile."niri/host.kdl".text = lib.mkDefault "";
+
+        programs.noctalia = {
+          enable = true;
+          systemd.enable = false;
+          package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        };
 
         home.packages = with pkgs; [
           xwayland-satellite
@@ -81,13 +89,6 @@
             lib.getExe pkgs.${apps.imageViewer.package}
           } \"$@\"")
         ];
-
-        programs.noctalia = {
-          enable = true;
-          systemd.enable = false;
-          package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
-          settings = builtins.fromTOML (builtins.readFile ./_niri/settings.toml);
-        };
       };
   };
 }

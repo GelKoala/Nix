@@ -1,0 +1,11 @@
+input {
+    tablet {
+        map-to-output "DP-1"
+    }
+}
+
+output "DP-1" {
+    mode "2560x1080@74.991"
+    scale 1.0
+    variable-refresh-rate on-demand=true
+}

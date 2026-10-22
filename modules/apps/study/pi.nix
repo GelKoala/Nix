@@ -1,9 +1,14 @@
 { inputs, ... }:
 {
-  flake.modules.homeManager.pi =
-    { lib, pkgs, ... }:
+  flake.modules.homeManager.study =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      workspace = "/storage/Estudo/Revachol/2. Estudo/Aprendizado";
+      workspace = config.revachol.study.directory;
       json = pkgs.formats.json { };
 
       studyWorkflow = ./_pi/study-workflow.md;
@@ -86,49 +91,57 @@
       };
     in
     {
-      home.packages = [ pi ];
-
-      programs.tmux = {
-        enable = true;
-        mouse = true;
-        historyLimit = 50000;
+      options.revachol.study.directory = lib.mkOption {
+        type = lib.types.str;
+        default = "${config.xdg.userDirs.documents}/Estudo";
+        description = "Diretório de estudo e do projeto de aprendizagem do Pi.";
       };
 
-      home.activation.piLearningProject = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        target=${lib.escapeShellArg "${workspace}/.pi"}
+      config = {
+        home.packages = [ pi ];
 
-        if [[ -L "$target" ]]; then
-          $DRY_RUN_CMD rm "$target"
-        elif [[ -e "$target" && ! -d "$target" ]]; then
-          echo "Pi: refusing to replace non-directory $target"
-          exit 1
-        fi
+        programs.tmux = {
+          enable = true;
+          mouse = true;
+          historyLimit = 50000;
+        };
 
-        $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg workspace}
-        $DRY_RUN_CMD mkdir -p "$target"
+        home.activation.piLearningProject = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          target=${lib.escapeShellArg "${workspace}/.pi"}
 
-        if [[ -L "$target/settings.json" ]]; then
-          $DRY_RUN_CMD rm "$target/settings.json"
-        fi
-
-        if [[ -L "$target/APPEND_SYSTEM.md" ]]; then
-          $DRY_RUN_CMD rm "$target/APPEND_SYSTEM.md"
-        fi
-
-        $DRY_RUN_CMD install -m 0644 ${settings} "$target/settings.json"
-
-        for resource in extensions skills agents; do
-          resourceTarget="$target/$resource"
-
-          if [[ -e "$resourceTarget" && ! -L "$resourceTarget" ]]; then
-            echo "Pi: refusing to replace existing $resourceTarget"
+          if [[ -L "$target" ]]; then
+            $DRY_RUN_CMD rm "$target"
+          elif [[ -e "$target" && ! -d "$target" ]]; then
+            echo "Pi: refusing to replace non-directory $target"
             exit 1
           fi
 
-          $DRY_RUN_CMD ln -sfnT "${resources}/$resource" "$resourceTarget"
-        done
+          $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg workspace}
+          $DRY_RUN_CMD mkdir -p "$target"
 
-        $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg "${workspace}/viz"}
-      '';
+          if [[ -L "$target/settings.json" ]]; then
+            $DRY_RUN_CMD rm "$target/settings.json"
+          fi
+
+          if [[ -L "$target/APPEND_SYSTEM.md" ]]; then
+            $DRY_RUN_CMD rm "$target/APPEND_SYSTEM.md"
+          fi
+
+          $DRY_RUN_CMD install -m 0644 ${settings} "$target/settings.json"
+
+          for resource in extensions skills agents; do
+            resourceTarget="$target/$resource"
+
+            if [[ -e "$resourceTarget" && ! -L "$resourceTarget" ]]; then
+              echo "Pi: refusing to replace existing $resourceTarget"
+              exit 1
+            fi
+
+            $DRY_RUN_CMD ln -sfnT "${resources}/$resource" "$resourceTarget"
+          done
+
+          $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg "${workspace}/viz"}
+        '';
+      };
     };
 }

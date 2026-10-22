@@ -3,12 +3,6 @@ config_version = 2
 [backdrop]
 blur_intensity = 0.39999999105930328
 
-[brightness]
-enable_ddcutil = true
-
-    [brightness.monitor.DP-1]
-    backend = "ddcutil"
-
 [bar.main]
 auto_hide = false
 background_opacity = 0.97999997809529305
@@ -62,57 +56,6 @@ widget_order = []
 [idle]
 pre_action_fade_seconds = 0
 
-[lockscreen_widgets]
-enabled = false
-schema_version = 2
-widget_order = [ "lockscreen-login-box@DP-2", "lockscreen-login-box@DP-1", "lockscreen-login-box@winit" ]
-
-    [lockscreen_widgets.grid]
-    cell_size = 16
-    major_interval = 4
-    visible = true
-
-    [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
-    box_height = 70.0
-    box_width = 400.0
-    cx = 1280.0
-    cy = 957.0
-    output = "DP-1"
-    rotation = 0.0
-    type = "login_box"
-
-        [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
-        show_login_button = true
-
-    [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
-    box_height = 70.0
-    box_width = 400.0
-    cx = 1280.0
-    cy = 961.0
-    output = "DP-2"
-    rotation = 0.0
-    type = "login_box"
-
-        [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
-        background_color = "surface_variant"
-        background_opacity = 0.88
-        background_radius = 12.0
-        input_opacity = 1.0
-        input_radius = 6.0
-        show_login_button = true
-
-    [lockscreen_widgets.widget."lockscreen-login-box@winit"]
-    box_height = 70.0
-    box_width = 400.0
-    cx = 640.0
-    cy = 677.0
-    output = "winit"
-    rotation = 0.0
-    type = "login_box"
-
-        [lockscreen_widgets.widget."lockscreen-login-box@winit".settings]
-        show_login_button = true
-
 [shell]
 corner_radius_scale = 0.90000001341104507
 font_family = "Noto Sans"
@@ -163,34 +106,6 @@ settings_show_advanced = true
     command = "notify-send 'Noctalia' 'Custom session entry'"
     enabled = false
     variant = "default"
-
-[theme]
-builtin = "Kanagawa"
-community_palette = "Mine"
-source = "wallpaper"
-wallpaper_scheme = "m3-monochrome"
-
-[wallpaper]
-directory = "/storage/Media"
-enabled = true
-
-    [wallpaper.automation]
-    enabled = true
-
-    [wallpaper.default]
-    path = "/storage/Media/wallpaperflare.com_wallpaper.jpg"
-
-    [wallpaper.last]
-    path = "/storage/Media/wallpaperflare.com_wallpaper.jpg"
-
-    [wallpaper.monitors.DP-1]
-    path = "/storage/Media/road_asphalt_rain_141217_2560x1080.jpg"
-
-    [wallpaper.monitors.DP-2]
-    path = "/storage/Media/wallpaperflare.com_wallpaper.jpg"
-
-    [wallpaper.monitors.winit]
-    path = "/storage/Media/wallhaven-yqekql.jpg"
 
 [widget.audio_visualizer]
 anchor = true

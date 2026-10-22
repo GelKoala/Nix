@@ -1,10 +1,9 @@
 { ... }:
 {
-  flake.modules.nixos.appearance =
-    { config, lib, ... }:
+  flake.modules.homeManager.niri =
+    { config, ... }:
     let
       cfg = config.revachol.appearance;
-      user = config.revachol.user;
       colors = config.lib.stylix.colors;
       hex = color: "#${color}";
       noctaliaPalette = {
@@ -60,14 +59,15 @@
       };
     in
     {
-      home-manager.users.${user.username} = {
-        programs.noctalia.settings.theme = lib.mkForce {
+      stylix.targets.noctalia.enable = false;
+      programs.noctalia.settings = (builtins.fromTOML (builtins.readFile ./_noctalia/settings.toml)) // {
+        theme = {
           mode = "dark";
           source = "custom";
-          custom_palette = cfg.theme;
+          custom_palette = cfg.themeName;
           pure_black_dark = true;
         };
-        xdg.configFile."noctalia/palettes/${cfg.theme}.json".text = builtins.toJSON noctaliaPalette;
       };
+      xdg.configFile."noctalia/palettes/${cfg.themeName}.json".text = builtins.toJSON noctaliaPalette;
     };
 }

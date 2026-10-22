@@ -1,12 +1,64 @@
-{ ... }:
+{ config, ... }:
+let
+  homeModule = config.flake.modules.homeManager.applications;
+in
 {
-  flake.modules.homeManager.defaults =
-    { config, ... }:
+  flake.modules.nixos.applications =
+    { pkgs, ... }:
+    {
+      home-manager.sharedModules = [ homeModule ];
+
+      environment.systemPackages = with pkgs; [
+        geeqie
+        wev
+        discord
+      ];
+
+      programs = {
+        appimage = {
+          enable = true;
+          binfmt = true;
+        };
+        thunar.enable = true;
+      };
+    };
+
+  flake.modules.homeManager.applications =
+    { config, pkgs, ... }:
     let
       apps = config.revachol.user.apps;
       archiveManager = "org.kde.ark.desktop";
     in
     {
+      home.packages = with pkgs; [
+        _7zz
+        unar
+        foot
+        hello
+        qimgv
+        fluxer
+        (symlinkJoin {
+          name = "vesktop";
+          paths = [ vesktop ];
+          nativeBuildInputs = [ makeWrapper ];
+          postBuild = ''wrapProgram $out/bin/vesktop --add-flags "--disable-features=WebRtcAllowInputVolumeAdjustment"'';
+        })
+        gearlever
+        jamesdsp
+        keepassxc
+        innoextract
+        croc
+        kdePackages.ark
+        protonmail-bridge
+        zen-browser
+        vivaldi
+      ];
+
+      programs.kitty = {
+        enable = true;
+        settings.confirm_os_window_close = 0;
+      };
+
       xdg = {
         configFile."mimeapps.list".force = true;
         mimeApps = {

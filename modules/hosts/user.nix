@@ -1,8 +1,13 @@
 { ... }:
 {
-  revachol.inventory.users.gelkola = {
+  revachol.inventory.user = {
     username = "gelkola";
     name = "GelKola";
+
+    git = {
+      name = "GelKoala";
+      email = "GelKola@proton.me";
+    };
 
     apps = {
       browser = {

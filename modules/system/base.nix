@@ -1,7 +1,10 @@
-{ ... }:
+{ config, inputs, ... }:
+let
+  homeBase = config.flake.modules.homeManager.base;
+in
 {
   flake.modules = {
-    nixos.core =
+    nixos.base =
       {
         config,
         lib,
@@ -13,6 +16,8 @@
         user = config.revachol.user;
       in
       {
+        imports = [ inputs.home-manager.nixosModules.home-manager ];
+
         options.revachol = {
           host = lib.mkOption { type = lib.types.attrs; };
           user = lib.mkOption { type = lib.types.attrs; };
@@ -29,25 +34,20 @@
             unzip
             ncdu
             btop
-            nvtopPackages.amd
           ];
 
           users = {
             defaultUserShell = pkgs.zsh;
             users.${user.username} = {
               isNormalUser = true;
+              home = user.homeDirectory;
               description = user.name;
-              extraGroups = [
-                "networkmanager"
-                "wheel"
-              ];
-              packages = with pkgs; [ kdePackages.kate ];
+              extraGroups = [ "wheel" ];
             };
           };
 
           networking = {
             hostName = host.hostname;
-            networkmanager.enable = true;
           };
 
           time.timeZone = host.timezone;
@@ -65,30 +65,40 @@
               LC_TIME = host.locale;
             };
           };
-          services.xserver.xkb = {
-            layout = "br";
-            variant = "";
-          };
           console.keyMap = "br-abnt2";
 
-          system.stateVersion = "25.11";
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            backupFileExtension = "backup";
+            sharedModules = [ homeBase ];
+            users.${user.username}.revachol = {
+              inherit user;
+              configDirectory = host.configDirectory;
+            };
+          };
         };
       };
 
-    homeManager.core =
+    homeManager.base =
       { config, lib, ... }:
       let
         user = config.revachol.user;
       in
       {
-        options.revachol.user = lib.mkOption { type = lib.types.attrs; };
+        options.revachol = {
+          user = lib.mkOption { type = lib.types.attrs; };
+          configDirectory = lib.mkOption {
+            type = lib.types.str;
+            description = "Cópia editável da configuração, fora da Nix store.";
+          };
+        };
 
         config = {
           programs.home-manager.enable = true;
           home = {
             username = user.username;
-            homeDirectory = "/home/${user.username}";
-            stateVersion = "25.11";
+            homeDirectory = user.homeDirectory;
           };
         };
       };

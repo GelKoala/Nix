@@ -1,22 +1,45 @@
 { ... }:
 {
-  flake.modules.nixos.shell =
-    { config, pkgs, ... }:
+  flake.modules.nixos.base =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       host = config.revachol.host;
-      user = config.revachol.user;
       aliases = {
         ll = "ls -l";
         ".." = "cd ..";
-        nix-rebuild = "sudo nixos-rebuild switch --flake .#${host.flakeName}";
-        update = "nix flake update --flake /home/${user.username}/.revachol";
-        revachol = "cd /home/${user.username}/.revachol";
-        "configuration.nix" = "sudo nvim modules/hosts/${host.flakeName}.nix";
-        "home.nix" = "sudo nvim modules/hosts/${host.flakeName}.nix";
-        sleep = "shutdown 120";
+        nix-rebuild = "revacholctl switch";
+        update = "revacholctl update";
+        revachol = "cd ${lib.escapeShellArg host.configDirectory}";
+        "configuration.nix" =
+          "nvim ${lib.escapeShellArg "${host.configDirectory}/modules/hosts/${host.flakeName}.nix"}";
+        "home.nix" = "nvim ${lib.escapeShellArg "${host.configDirectory}/modules/hosts/user.nix"}";
+        desligar-em-2h = "shutdown +120";
+      };
+      management = pkgs.writeShellApplication {
+        name = "revacholctl";
+        runtimeInputs = [
+          pkgs.nix
+          pkgs.git
+        ];
+        text = ''
+          if [[ -z "''${REVACHOL_DIR:-}" ]]; then
+            export REVACHOL_DIR=${lib.escapeShellArg host.configDirectory}
+          fi
+          if [[ -z "''${REVACHOL_HOST:-}" ]]; then
+            export REVACHOL_HOST=${lib.escapeShellArg host.flakeName}
+          fi
+          ${builtins.readFile ./_scripts/revacholctl.sh}
+        '';
       };
     in
     {
+      environment.systemPackages = [ management ];
+
       environment.shells = with pkgs; [
         zsh
         fish
@@ -31,6 +54,22 @@
         bash = {
           enable = true;
           shellAliases = aliases;
+        };
+      };
+    };
+
+  flake.modules.homeManager.base =
+    { config, ... }:
+    {
+      programs.zsh = {
+        enable = true;
+        dotDir = "${config.xdg.configHome}/zsh";
+        # NixOS already initializes completion and the prompt.
+        enableCompletion = false;
+        history = {
+          path = "${config.xdg.stateHome}/zsh/history";
+          size = 2000;
+          ignoreSpace = false;
         };
       };
     };

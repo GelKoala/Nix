@@ -1,14 +1,13 @@
 { ... }:
 {
-  flake.modules.nixos.appearance =
+  flake.modules.homeManager.niri =
     { config, ... }:
     let
-      user = config.revachol.user;
       colors = config.lib.stylix.colors;
       hex = color: "#${color}";
     in
     {
-      home-manager.users.${user.username}.xdg.configFile = {
+      xdg.configFile = {
         "niri/stylix.kdl".text = ''
           layout {
               focus-ring {

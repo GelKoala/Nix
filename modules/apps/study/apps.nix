@@ -13,7 +13,12 @@
           nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ makeWrapper ];
           postFixup = (old.postFixup or "") + ''
             wrapProgram "$out/bin/obsidian" \
-              --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ stdenv.cc.cc.lib fontconfig ]}"
+              --prefix LD_LIBRARY_PATH : "${
+                lib.makeLibraryPath [
+                  stdenv.cc.cc.lib
+                  fontconfig
+                ]
+              }"
           '';
         }))
         zed-editor
@@ -21,6 +26,10 @@
         speedcrunch
         xournalpp
         anki
+        sidemark
+        zathura
+        quicksand
       ];
+
     };
 }
