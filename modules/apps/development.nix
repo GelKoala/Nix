@@ -2,7 +2,6 @@
 {
   flake.modules.nixos.development = {
     imports = [
-      config.flake.modules.nixos.containers
       inputs.codex-desktop-linux.nixosModules.default
     ];
     home-manager.sharedModules = [ config.flake.modules.homeManager.development ];
@@ -22,9 +21,7 @@
         (py313.withPackages (ps: [
           ps.pypdf
         ]))
-        podman-desktop
         dbeaver-bin
-        hermes-agent
         opencode
         codex
         github-desktop

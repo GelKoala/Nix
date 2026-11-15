@@ -6,10 +6,15 @@ A sessão fica disponível no ReGreet; a preferência da máquina continua Niri.
 
 ## Configuração editável
 
-Edite `modules/desktop/_umbriel/config.toml`. O conteúdo inicial é uma cópia
-do `share/umbriel/config.toml` distribuído pelo pacote fixado
-(`0-unstable-2026-10-06`), com os atalhos, exemplos e valores fornecidos pelo
-próprio Umbriel. Você pode personalizá-lo diretamente.
+Edite `modules/desktop/_umbriel/config-v2.toml`. O conteúdo foi baseado na
+configuração original do pacote `0-unstable-2026-10-06`, com a sintaxe dos
+atalhos adaptada para o pacote `0-unstable-2026-11-03` do lock atual.
+Você pode personalizá-lo diretamente.
+
+O arquivo anterior, `modules/desktop/_umbriel/config.toml`, permanece intacto
+para a geração antiga. As duas versões do Umbriel usam sintaxes incompatíveis;
+preservar os dois caminhos evita alterar a sessão atual ou quebrar seus atalhos
+ao voltar de geração. Escolha o arquivo correspondente à geração usada.
 
 O Home Manager liga `~/.config/umbriel/config.toml` a esse arquivo por
 `mkOutOfStoreSymlink`, como no Niri. O caminho do repositório vem de
@@ -46,7 +51,7 @@ a manter o nixpkgs próprio do flake, sem `inputs.nixpkgs.follows`.
 
 A configuração editável e a recarga são independentes da origem do pacote.
 A documentação atual pode usar uma sintaxe mais nova que a versão fixada;
-o [código fixado](https://github.com/noctalia-dev/umbriel/tree/9091e3feb75473f38a6cc300ea99f03ad0b2b6e8)
+o [código fixado](https://github.com/noctalia-dev/umbriel/tree/e0da106317b10831e709618f52cc00bd7a9dc793)
 é a referência para essa versão.
 
 ## Aplicação e verificação
@@ -60,11 +65,11 @@ sudo nixos-rebuild switch --flake path:.#desktop
 Depois, escolha Umbriel no ReGreet. Edições posteriores no TOML dispensam rebuild.
 
 Os checks validam o TOML com o binário do pacote e avaliam a composição completa
-do desktop e uma workstation Umbriel independente:
+do desktop e uma base gráfica com Umbriel independente:
 
 ```sh
 nix build path:.#checks.x86_64-linux.umbriel-desktop \
-  path:.#checks.x86_64-linux.umbriel-workstation
+  path:.#checks.x86_64-linux.desktop-umbriel-minimal
 ```
 
 Referências: [configuração e recarga](https://docs.noctalia.dev/umbriel/configuration/),

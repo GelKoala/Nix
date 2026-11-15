@@ -19,15 +19,11 @@
         systemPackages = with pkgs; [
           amdgpu_top
           radeontop
-          lact
           clinfo
           nvtopPackages.amd
         ];
       };
 
-      systemd = {
-        packages = [ pkgs.lact ];
-        services.lactd.wantedBy = [ "multi-user.target" ];
-      };
+      services.lact.enable = true;
     };
 }

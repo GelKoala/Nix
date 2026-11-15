@@ -4,7 +4,7 @@ xwayland-satellite {
 }
 spawn-at-startup "noctalia"
 spawn-at-startup "vesktop"
-spawn-at-startup "vivaldi"
+spawn-at-startup "niri-browser"
 clipboard {
     disable-primary
 }
@@ -163,6 +163,7 @@ binds {
     // Spawn
     Mod+Z { spawn "zeditor"; }
     Mod+D { spawn "vesktop"; }
+    // Aliases dos comandos default-*; a escolha fica em hosts/user.nix.
     Mod+B { spawn "niri-browser"; }
     Mod+M { spawn "niri-musicplayer"; }
     Mod+O { spawn "obsidian"; }

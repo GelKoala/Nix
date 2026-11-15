@@ -1,12 +1,6 @@
 { ... }:
 {
-  flake.modules.homeManager.desktop.xdg.userDirs = {
-    enable = true;
-    createDirectories = true;
-    setSessionVariables = true;
-  };
-
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.personalbase =
     { config, lib, ... }:
     {
       xdg = {

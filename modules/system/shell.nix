@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.modules.nixos.base =
+  flake.modules.nixos.personalbase =
     {
       config,
       lib,
@@ -58,7 +58,7 @@
       };
     };
 
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.personalbase =
     { config, ... }:
     {
       programs.zsh = {

@@ -9,10 +9,12 @@ let
   user = config.revachol.inventory.user;
 in
 {
+  # Avaliação das composições e testes de arquivos/scripts; não inicia VMs.
   perSystem =
     { pkgs, system, ... }:
     let
       testHome = "/tmp/revachol-check/home with spaces";
+      # isContainer dispensa discos e bootloader apenas nestas composições de teste.
       makeSystem =
         selectedModules:
         inputs.nixpkgs.lib.nixosSystem {
@@ -23,32 +25,69 @@ in
               system.stateVersion = "25.11";
               revachol = {
                 host = {
-                  flakeName = "check";
                   hostname = "revachol-check";
                   timezone = "Etc/UTC";
                   locale = "en_US.UTF-8";
-                  configDirectory = "/tmp/revachol-check/config";
-                };
-                user = user // {
-                  homeDirectory = testHome;
                 };
               };
-              home-manager.users.${user.username}.home.stateVersion = "25.11";
             }
           ];
         };
-      headless = (makeSystem [ modules.nixos.base ]).config;
-      workstation =
+      personalSettings = {
+        revachol.host = {
+          flakeName = "check";
+          configDirectory = "/tmp/revachol-check/config";
+        };
+        revachol.user = user // {
+          homeDirectory = testHome;
+        };
+        home-manager.users.${user.username}.home.stateVersion = "25.11";
+      };
+      minimal = (makeSystem [ modules.nixos.base ]).config;
+      server = (makeSystem [ modules.nixos.serverbase ]).config;
+      personal =
         (makeSystem [
-          modules.nixos.workstation
-          modules.nixos.niri
+          modules.nixos.personalbase
+          personalSettings
         ]).config;
-      umbrielWorkstation =
+      niriDesktop =
         (makeSystem [
-          modules.nixos.workstation
+          modules.nixos.desktop-base
+          modules.nixos.niri
+          personalSettings
+        ]).config;
+      umbrielDesktop =
+        (makeSystem [
+          modules.nixos.desktop-base
           modules.nixos.umbriel
+          personalSettings
         ]).config;
       home = configuration: configuration.home-manager.users.${user.username};
+      isMinimal =
+        configuration:
+        !(configuration ? home-manager)
+        && !(configuration.revachol ? user)
+        && !(builtins.hasAttr user.username configuration.users.users)
+        && configuration.nixpkgs.overlays == [ ]
+        && !(configuration.nixpkgs.config.allowUnfree or false)
+        && !configuration.programs.zsh.enable
+        && !configuration.programs.niri.enable
+        && !configuration.programs.umbriel.enable
+        && !configuration.services.greetd.enable
+        && !configuration.services.xserver.enable
+        && !configuration.hardware.graphics.enable
+        && !configuration.programs.steam.enable
+        && !configuration.virtualisation.podman.enable
+        &&
+          lib.intersectLists [
+            "git"
+            "neovim"
+            "cachix"
+            "btop"
+            "zsh"
+            "fish"
+            "revacholctl"
+          ] (map lib.getName configuration.environment.systemPackages) == [ ];
       niriCheck =
         name: configuration:
         pkgs.runCommand name
@@ -68,7 +107,7 @@ in
       umbrielCheck =
         name: configuration:
         pkgs.runCommand name { nativeBuildInputs = [ configuration.programs.umbriel.package ]; } ''
-          umbriel config validate -c ${../desktop/_umbriel/config.toml}
+          umbriel config validate -c ${../desktop/_umbriel/config-v2.toml}
           touch "$out"
         '';
     in
@@ -88,48 +127,74 @@ in
 
       checks.base-headless =
         assert lib.assertMsg (
-          !headless.programs.niri.enable
-          && !headless.programs.umbriel.enable
-          && !headless.services.greetd.enable
-          && !headless.services.xserver.enable
-          && !headless.hardware.graphics.enable
-          && !(home headless).xdg.userDirs.enable
-        ) "A base passou a depender do ambiente gráfico.";
-        builtins.seq headless.system.build.toplevel.drvPath (
+          isMinimal minimal && !minimal.services.openssh.enable
+        ) "A base mínima passou a depender do ambiente pessoal, de serviços ou do desktop.";
+        builtins.seq minimal.system.build.toplevel.drvPath (
           pkgs.runCommand "base-headless" { } ''touch "$out"''
         );
 
-      checks.workstation-minimal =
+      checks.server-minimal =
         assert lib.assertMsg (
-          workstation.programs.niri.enable
-          && workstation.services.greetd.enable
-          && !(workstation.services.desktopManager.plasma6.enable)
-          && !(workstation.programs.steam.enable)
-          && !(workstation.virtualisation.podman.enable)
-          && !(home workstation).programs.tmux.enable
-          && !(home workstation).programs.direnv.enable
-          && (home workstation).xdg.userDirs.enable
-          && !(lib.hasInfix "/storage/" (builtins.toJSON (home workstation).programs.noctalia.settings))
-          && (home workstation).xdg.configFile."niri/host.kdl".text == ""
-        ) "A workstation mínima passou a depender de outro recurso ou desta máquina.";
-        builtins.seq workstation.system.build.toplevel.drvPath (
-          niriCheck "workstation-minimal" workstation
+          isMinimal server
+          && server.networking.firewall.enable
+          && server.services.openssh.enable
+          && !server.services.openssh.openFirewall
+          && !server.services.openssh.settings.PasswordAuthentication
+          && !server.services.openssh.settings.KbdInteractiveAuthentication
+          && server.services.openssh.settings.PermitRootLogin == "no"
+          && server.networking.firewall.allowedTCPPorts == [ ]
+          && server.networking.firewall.allowedUDPPorts == [ ]
+        ) "A base do servidor passou a depender do ambiente pessoal ou a expor acesso administrativo.";
+        builtins.seq server.system.build.toplevel.drvPath (
+          pkgs.runCommand "server-minimal" { } ''touch "$out"''
+        );
+
+      checks.personal-headless =
+        assert lib.assertMsg (
+          !personal.programs.niri.enable
+          && !personal.programs.umbriel.enable
+          && !personal.services.greetd.enable
+          && !personal.services.xserver.enable
+          && !personal.hardware.graphics.enable
+          && !(home personal).xdg.userDirs.enable
+        ) "A base pessoal passou a depender do ambiente gráfico.";
+        builtins.seq personal.system.build.toplevel.drvPath (
+          pkgs.runCommand "personal-headless" { } ''touch "$out"''
+        );
+
+      checks.desktop-niri-minimal =
+        assert lib.assertMsg (
+          niriDesktop.programs.niri.enable
+          && niriDesktop.services.greetd.enable
+          && !niriDesktop.systemd.user.services.niri.restartIfChanged
+          && !niriDesktop.systemd.user.services.niri.stopIfChanged
+          && !(niriDesktop.services.desktopManager.plasma6.enable)
+          && !(niriDesktop.programs.steam.enable)
+          && !(niriDesktop.virtualisation.podman.enable)
+          && !(home niriDesktop).programs.tmux.enable
+          && !(home niriDesktop).programs.direnv.enable
+          && (home niriDesktop).xdg.userDirs.enable
+          && !(lib.hasInfix "/storage/" (builtins.toJSON (home niriDesktop).programs.noctalia.settings))
+          && (home niriDesktop).xdg.configFile."niri/host.kdl".text == ""
+        ) "A base gráfica com Niri passou a depender de outro recurso ou desta máquina.";
+        builtins.seq niriDesktop.system.build.toplevel.drvPath (
+          niriCheck "desktop-niri-minimal" niriDesktop
         );
 
       checks.niri-desktop = niriCheck "niri-desktop" config.flake.nixosConfigurations.desktop.config;
 
-      checks.umbriel-workstation =
+      checks.desktop-umbriel-minimal =
         assert lib.assertMsg (
-          umbrielWorkstation.programs.umbriel.enable
-          && !umbrielWorkstation.programs.niri.enable
-          && !((home umbrielWorkstation).programs.noctalia.enable or false)
-          && !((home umbrielWorkstation).xdg.configFile ? "umbriel/host.toml")
-          && !((home umbrielWorkstation).xdg.configFile ? "umbriel/stylix.toml")
-          && !umbrielWorkstation.systemd.user.services.umbriel.restartIfChanged
-          && !umbrielWorkstation.systemd.user.services.umbriel.stopIfChanged
+          umbrielDesktop.programs.umbriel.enable
+          && !umbrielDesktop.programs.niri.enable
+          && !((home umbrielDesktop).programs.noctalia.enable or false)
+          && !((home umbrielDesktop).xdg.configFile ? "umbriel/host.toml")
+          && !((home umbrielDesktop).xdg.configFile ? "umbriel/stylix.toml")
+          && !umbrielDesktop.systemd.user.services.umbriel.restartIfChanged
+          && !umbrielDesktop.systemd.user.services.umbriel.stopIfChanged
         ) "A sessão Umbriel deixou de ser independente ou passou a encerrar durante rebuilds.";
-        builtins.seq umbrielWorkstation.system.build.toplevel.drvPath (
-          umbrielCheck "umbriel-workstation" umbrielWorkstation
+        builtins.seq umbrielDesktop.system.build.toplevel.drvPath (
+          umbrielCheck "desktop-umbriel-minimal" umbrielDesktop
         );
 
       checks.umbriel-desktop = builtins.seq config.flake.nixosConfigurations.desktop.config.system.build.toplevel.drvPath (
@@ -148,16 +213,16 @@ in
           }
           ''
             bash ${../../tests/home-layout.sh} ${lib.escapeShellArg testHome} \
-              ${pkgs.writeText "home-layout-activation.sh" (home headless)
+              ${pkgs.writeText "home-layout-activation.sh" (home personal)
               .home.activation.xdgApplicationState.data}
             test "$(git config --file ${
-              (home headless).xdg.configFile."git/config".source
+              (home personal).xdg.configFile."git/config".source
             } --get user.name)" = ${lib.escapeShellArg user.git.name}
             test "$(git config --file ${
-              (home headless).xdg.configFile."git/config".source
+              (home personal).xdg.configFile."git/config".source
             } --get user.email)" = ${lib.escapeShellArg user.git.email}
-            GIT_CONFIG_GLOBAL=${(home headless).xdg.configFile."git/config".source} git lfs install --skip-repo
-            zsh -n ${(home headless).home.file.".config/zsh/.zshrc".source}
+            GIT_CONFIG_GLOBAL=${(home personal).xdg.configFile."git/config".source} git lfs install --skip-repo
+            zsh -n ${(home personal).home.file.".config/zsh/.zshrc".source}
             touch "$out"
           '';
     };

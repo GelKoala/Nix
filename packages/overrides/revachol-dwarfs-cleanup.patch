@@ -1,0 +1,19 @@
+--- a/src/utility/filesystem_extractor.cpp
++++ b/src/utility/filesystem_extractor.cpp
+@@ -160,6 +160,16 @@
+     } catch (...) {
+       LOG_ERROR << "close() failed in destructor";
+     }
++    if (iot_) {
++      try {
++        closefd(pipefd_[1]);
++        iot_->join();
++        iot_.reset();
++        closefd(pipefd_[0]);
++      } catch (...) {
++        LOG_ERROR << "I/O thread cleanup failed in destructor";
++      }
++    }
+   }
+ 
+   void open_archive(std::filesystem::path const& output [[maybe_unused]],

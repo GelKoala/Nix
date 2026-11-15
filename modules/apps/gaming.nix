@@ -48,7 +48,21 @@ in
           "d ${mangoHudReportDirectory} 0755 ${user.username} users - -"
         ];
 
-        environment.systemPackages = with pkgs; [
+      };
+
+    homeManager.gaming =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      let
+        mangoHudReportDirectory = "${config.home.homeDirectory}/Relatorios/MangoHud";
+      in
+      {
+        # Aplicativos e ferramentas usados pelo jogador.
+        home.packages = with pkgs; [
           protonup-qt
           heroic
           gamescope
@@ -57,24 +71,24 @@ in
           hydralauncher
           steamtinkerlaunch
           prismlauncher
-          osu-lazer
           protontricks
           wine
           mission-center
           htop
           liborbispkg-pkgtool
         ];
-      };
 
-    homeManager.gaming =
-      { config, ... }:
-      let
-        mangoHudReportDirectory = "${config.home.homeDirectory}/Relatorios/MangoHud";
-      in
-      {
+        # MangoHud: aparência e informações exibidas no painel.
         programs.mangohud = {
           enable = true;
           settings = {
+            # Aparência do painel; mantém as escolhas locais sobre o Stylix.
+            position = "top-left";
+            font_size = lib.mkForce 20;
+            background_alpha = lib.mkForce 0.75;
+            round_corners = 8;
+            table_columns = 3;
+
             # Identificacao e contexto da sessao.
             custom_text_center = "DESEMPENHO";
             engine_version = true;

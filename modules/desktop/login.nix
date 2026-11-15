@@ -11,9 +11,7 @@
       ];
     };
 
-    # greetd includes the login PAM stack, which unlocks GNOME Keyring.
-    # ReGreet remembers the last selected session for each user.
-    services.greetd.enable = true;
+    # ReGreet habilita greetd, cujo PAM de login desbloqueia o GNOME Keyring.
 
     # Cage uses XKB environment variables for the greeter keyboard.
     systemd.services.greetd.environment = {

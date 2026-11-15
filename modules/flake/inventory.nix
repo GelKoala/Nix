@@ -2,6 +2,8 @@
 let
   inherit (lib) mkOption types;
 
+  # Formato dos dados compartilhados. Os valores ficam em hosts/user.nix
+  # e hosts/<máquina>.nix; estes tipos detectam campos ausentes ou inválidos.
   appType = types.submodule {
     options = {
       package = mkOption { type = types.str; };
@@ -46,6 +48,7 @@ in
     user = mkOption { type = userType; };
   };
 
+  # Gera os outputs por arquitetura, sem repetir x86_64-linux por máquina.
   config.systems = lib.unique (
     map (host: host.system) (lib.attrValues config.revachol.inventory.hosts)
   );

@@ -12,7 +12,7 @@
     apps = {
       browser = {
         package = "vivaldi";
-        desktop = "vivaldi.desktop";
+        desktop = "vivaldi-stable.desktop";
       };
       fileManager = {
         package = "dolphin";
@@ -20,7 +20,7 @@
       };
       pdf = {
         package = "vivaldi";
-        desktop = "vivaldi.desktop";
+        desktop = "vivaldi-stable.desktop";
       };
       imageViewer = {
         package = "qimgv";
@@ -28,7 +28,8 @@
       };
       musicPlayer = {
         package = "pear-desktop";
-        desktop = "pear-desktop.desktop";
+        # O pacote ainda fornece a entrada com o identificador do YouTube Music.
+        desktop = "com.github.th-ch.youtube-music.desktop";
       };
       terminal = {
         package = "kitty";

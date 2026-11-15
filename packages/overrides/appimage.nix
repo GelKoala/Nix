@@ -46,7 +46,10 @@ final: prev: {
       '';
       # Needed by Gear Lever's unsquashfs fallback when 7zz misdetects the image.
       makeWrapperArgs = (oldAttrs.makeWrapperArgs or [ ]) ++ [
-        "--prefix PATH : ${appimageOffset}/bin"
+        "--prefix"
+        "PATH"
+        ":"
+        "${appimageOffset}/bin"
       ];
     });
 }

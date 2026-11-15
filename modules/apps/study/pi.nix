@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.homeManager.study =
+  flake.modules.homeManager.pi =
     {
       config,
       lib,
@@ -8,7 +8,7 @@
       ...
     }:
     let
-      workspace = config.revachol.study.directory;
+      workspace = config.revachol.pi.directory;
       json = pkgs.formats.json { };
 
       studyWorkflow = ./_pi/study-workflow.md;
@@ -52,18 +52,16 @@
 
       piRuntime = pkgs.writeShellApplication {
         name = "pi-runtime";
+        runtimeInputs = [
+          pkgs.chromium
+          pkgs.imagemagick
+          pkgs.librsvg
+          pkgs.mermaid-cli
+          pkgs.tmux
+        ];
         text = ''
           export PI_SKIP_VERSION_CHECK=1
           export PI_TELEMETRY=0
-          export PATH=${
-            lib.makeBinPath [
-              pkgs.chromium
-              pkgs.imagemagick
-              pkgs.librsvg
-              pkgs.mermaid-cli
-              pkgs.tmux
-            ]
-          }:"$PATH"
           cd ${lib.escapeShellArg workspace}
           # Explicit CLI defaults avoid auth-based fallback to a paid provider.
           # Subagent model arguments come last and retain their own profile.
@@ -91,7 +89,7 @@
       };
     in
     {
-      options.revachol.study.directory = lib.mkOption {
+      options.revachol.pi.directory = lib.mkOption {
         type = lib.types.str;
         default = "${config.xdg.userDirs.documents}/Estudo";
         description = "Diretório de estudo e do projeto de aprendizagem do Pi.";

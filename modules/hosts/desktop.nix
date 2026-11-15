@@ -4,6 +4,9 @@ let
   host = inventory.hosts.desktop;
   user = inventory.user;
   modules = config.flake.modules;
+  md = modules.nixos;
+  hm = modules.homeManager;
+  cachyosKernels = inputs.nix-cachyos-kernel.legacyPackages.${host.system};
 in
 {
   revachol.inventory.hosts.desktop = {
@@ -17,17 +20,23 @@ in
   flake.nixosConfigurations.${host.flakeName} = inputs.nixpkgs.lib.nixosSystem {
     modules = [
       ./_desktop/hardware.nix
-      modules.nixos.workstation
-      modules.nixos.boot-uefi
-      modules.nixos.amdgpu
-      modules.nixos.desktop-peripherals
-      modules.nixos.niri
-      modules.nixos.umbriel
-      modules.nixos.plasma
-      modules.nixos.development
-      modules.nixos.gaming
-      modules.nixos.backups
-      ({ pkgs, ... }: {
+      # Base gráfica e hardware desta máquina.
+      md.desktop-base
+      md.boot-uefi
+      md.amdgpu
+      md.desktop-peripherals
+
+      # Sessões disponíveis no login.
+      md.niri
+      md.umbriel
+      md.plasma
+
+      # Atividades e serviços opcionais.
+      md.development
+      md.containers
+      md.gaming
+      md.backups
+      ({ lib, ... }: {
         fileSystems."/storage" = {
           device = "/dev/disk/by-uuid/363af083-f816-44d5-95a6-f098aef4d67c";
           fsType = "btrfs";
@@ -38,7 +47,14 @@ in
         };
 
         nixpkgs.hostPlatform = host.system;
-        boot.kernelPackages = pkgs.linuxPackages_zen;
+        boot.kernelPackages = cachyosKernels.linuxPackages-cachyos-latest;
+        specialisation.cachyos-lts.configuration = {
+          boot.kernelPackages = lib.mkForce cachyosKernels.linuxPackages-cachyos-lts;
+        };
+        nix.settings = {
+          substituters = [ "https://cache.lantian.pub/lantian" ];
+          trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
+        };
         services.displayManager.defaultSession = "niri";
         system.stateVersion = "25.11";
 
@@ -55,9 +71,13 @@ in
         };
 
         home-manager.users.${user.username} = {
-          imports = [ modules.homeManager.study ];
+          imports = [
+            hm.containers
+            hm.study
+            hm.pi
+          ];
           home.stateVersion = "25.11";
-          revachol.study.directory = "/storage/Estudo/Revachol/2. Estudo/Aprendizado";
+          revachol.pi.directory = "/storage/Estudo/Revachol/2. Estudo/Aprendizado";
 
           xdg.configFile."niri/host.kdl".text = builtins.readFile ./_desktop/niri.kdl;
           programs.noctalia.settings = builtins.fromTOML (builtins.readFile ./_desktop/noctalia.toml);

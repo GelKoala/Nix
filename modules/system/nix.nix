@@ -18,10 +18,10 @@
         ];
       };
     };
+  };
 
-    nixpkgs = {
-      overlays = [ self.overlays.default ];
-      config.allowUnfree = true;
-    };
+  flake.modules.nixos.personalbase.nixpkgs = {
+    overlays = [ self.overlays.default ];
+    config.allowUnfree = true;
   };
 }

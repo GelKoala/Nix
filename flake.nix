@@ -5,6 +5,8 @@
     nixpkgs.url = "nixpkgs/nixos-unstable";
     "import-tree".url = "github:vic/import-tree";
     nix-gaming.url = "github:fufexan/nix-gaming";
+    # Keep upstream's nixpkgs pin to match its tested kernel builds and cache.
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -21,15 +23,10 @@
       url = "github:youwen5/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    fluxer = {
-      url = "github:h4rldev/fluxer-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     codex-desktop-linux = {
       url = "github:ilysenko/codex-desktop-linux";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    hermes-agent.url = "github:NousResearch/hermes-agent";
     pi-learning = {
       url = "github:amosblomqvist/learn";
       flake = false;

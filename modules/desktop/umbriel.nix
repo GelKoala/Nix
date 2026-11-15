@@ -12,7 +12,6 @@ in
 
         # Keep an active session running across rebuilds, like Niri.
         systemd.user.services.umbriel = {
-          restartIfChanged = false;
           stopIfChanged = false;
         };
       };
@@ -21,7 +20,7 @@ in
       { config, ... }:
       {
         xdg.configFile."umbriel/config.toml".source =
-          config.lib.file.mkOutOfStoreSymlink "${config.revachol.configDirectory}/modules/desktop/_umbriel/config.toml";
+          config.lib.file.mkOutOfStoreSymlink "${config.revachol.configDirectory}/modules/desktop/_umbriel/config-v2.toml";
       };
   };
 }

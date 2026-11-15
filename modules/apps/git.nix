@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.personalbase =
     { config, pkgs, ... }:
     {
       home.packages = [ pkgs.git-lfs ];

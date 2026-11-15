@@ -5,10 +5,9 @@ in
 {
   flake.modules = {
     nixos.plasma =
-      { config, pkgs, ... }:
+      { pkgs, ... }:
       {
         home-manager.sharedModules = [ homeModule ];
-        users.users.${config.revachol.user.username}.packages = [ pkgs.kdePackages.kate ];
         environment.systemPackages = with pkgs.kdePackages; [
           akonadi
           kdepim-runtime
@@ -39,16 +38,15 @@ in
       };
 
     homeManager.plasma =
-      { lib, pkgs, ... }:
+      { pkgs, ... }:
       {
-        home.packages = [ pkgs.kdePackages.kdf ];
+        home.packages = with pkgs.kdePackages; [
+          kate
+          kdf
+        ];
 
         # Leave org.freedesktop.secrets to GNOME Keyring in both sessions.
-        home.activation.gnomeKeyringSecretService = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          run ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 \
-            --file kwalletrc --group org.freedesktop.secrets \
-            --key apiEnabled --type bool false
-        '';
+        qt.kde.settings.kwalletrc."org.freedesktop.secrets".apiEnabled = false;
 
         systemd.user.services."drkonqi-coredump-pickup" = {
           Unit.ConditionPathExists = "!/home";

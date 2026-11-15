@@ -1,11 +1,12 @@
-{ config, ... }:
+{ ... }:
 {
+  # Sistema: engine reutilizável também em servidores sem Home Manager.
   flake.modules.nixos.containers = {
-    home-manager.sharedModules = [ config.flake.modules.homeManager.containers ];
     virtualisation.podman.enable = true;
     virtualisation.containers.registries.settings.unqualified-search-registries = [ "docker.io" ];
   };
 
+  # Usuário: clientes e interface gráfica, selecionados no host pessoal.
   flake.modules.homeManager.containers =
     { pkgs, ... }:
     {
@@ -14,6 +15,7 @@
         lazydocker
         podman
         podman-compose
+        podman-desktop
         kubectl
       ];
     };

@@ -1,28 +1,6 @@
-{ config, ... }:
-let
-  homeModule = config.flake.modules.homeManager.applications;
-in
+# Aplicativos preferidos para abrir links, arquivos, pastas e terminais.
+{ ... }:
 {
-  flake.modules.nixos.applications =
-    { pkgs, ... }:
-    {
-      home-manager.sharedModules = [ homeModule ];
-
-      environment.systemPackages = with pkgs; [
-        geeqie
-        wev
-        discord
-      ];
-
-      programs = {
-        appimage = {
-          enable = true;
-          binfmt = true;
-        };
-        thunar.enable = true;
-      };
-    };
-
   flake.modules.homeManager.applications =
     {
       config,
@@ -33,66 +11,55 @@ in
     let
       apps = config.revachol.user.apps;
       archiveManager = "org.kde.ark.desktop";
+
+      # Abre a entrada instalada do aplicativo, com seus argumentos e integrações.
+      # Os argumentos recebidos aqui são arquivos/URLs, não opções da CLI do app.
+      launcher =
+        name: app:
+        pkgs.writeShellScriptBin name ''
+          exec ${pkgs.gtk3}/bin/gtk-launch ${lib.escapeShellArg app.desktop} "$@"
+        '';
     in
     {
-      home.packages = with pkgs; [
-        _7zz
-        unar
-        foot
-        hello
-        qimgv
-        fluxer
-        (symlinkJoin {
-          name = "vesktop";
-          paths = [ vesktop ];
-          nativeBuildInputs = [ makeWrapper ];
-          postBuild = ''wrapProgram $out/bin/vesktop --add-flags "--disable-features=WebRtcAllowInputVolumeAdjustment"'';
-        })
-        gearlever
-        jamesdsp
-        keepassxc
-        innoextract
-        croc
-        kdePackages.ark
-        protonmail-bridge
-        zen-browser
-        vivaldi
-        ntfs3g
+      # Comandos compartilhados entre sessões, atalhos e scripts do usuário.
+      home.packages = [
+        (launcher "default-browser" apps.browser)
+        (launcher "default-terminal" apps.terminal)
+        (launcher "default-filemanager" apps.fileManager)
+        (launcher "default-musicplayer" apps.musicPlayer)
+        (launcher "default-imageviewer" apps.imageViewer)
+        (launcher "default-pdf" apps.pdf)
+
+        # Compatibilidade com o KDL editável e gerações anteriores: os aliases
+        # usam o mesmo launcher; editar o repositório não quebra a sessão ativa.
+        (launcher "niri-browser" apps.browser)
+        (launcher "niri-terminal" apps.terminal)
+        (launcher "niri-filemanager" apps.fileManager)
+        (launcher "niri-musicplayer" apps.musicPlayer)
+        (launcher "niri-imageviewer" apps.imageViewer)
       ];
 
-      programs.kitty = {
-        enable = true;
-        settings.confirm_os_window_close = 0;
-      };
-
       xdg = {
-        # Keep the autostart entry on the same package as home.packages.
-        # JamesDSP's own entry otherwise retains an old /nix/store path.
-        configFile."autostart/jdsp-gui.desktop".text = ''
-          [Desktop Entry]
-          Type=Application
-          Name=JamesDSP for Linux
-          Exec=${lib.getExe pkgs.jamesdsp} --tray
-          Icon=jamesdsp
-          StartupNotify=false
-          Terminal=false
-          X-GNOME-Autostart-enabled=true
-          X-KDE-autostart-after=panel
-          X-KDE-autostart-phase=2
-        '';
+        # Mantém o arquivo declarativo mesmo se já houver uma cópia local.
         configFile."mimeapps.list".force = true;
+
         mimeApps = {
           enable = true;
           defaultApplications = {
+            # Navegação e documentos.
             "application/xhtml+xml" = apps.browser.desktop;
             "text/html" = apps.browser.desktop;
             "x-scheme-handler/http" = apps.browser.desktop;
             "x-scheme-handler/https" = apps.browser.desktop;
+            "application/pdf" = apps.pdf.desktop;
+
+            # Imagens.
             "image/png" = apps.imageViewer.desktop;
             "image/jpeg" = apps.imageViewer.desktop;
             "image/webp" = apps.imageViewer.desktop;
             "image/gif" = apps.imageViewer.desktop;
-            "application/pdf" = apps.pdf.desktop;
+
+            # Pastas e arquivos compactados.
             "inode/directory" = apps.fileManager.desktop;
             "application/zip" = archiveManager;
             "application/x-zip-compressed" = archiveManager;
@@ -101,8 +68,12 @@ in
             "application/x-rar" = archiveManager;
             "application/x-tar" = archiveManager;
           };
+
+          # Evita oferecer o Kitty como gerenciador de arquivos.
           associations.removed."inode/directory" = [ "kitty-open.desktop" ];
         };
+
+        # Compatibilidade Xfce/Exo: preservada para revisão em outro lote.
         configFile."xfce4/helpers.rc".text = ''
           TerminalEmulator=${apps.terminal.package}
         '';

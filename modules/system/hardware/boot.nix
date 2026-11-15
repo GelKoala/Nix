@@ -10,7 +10,6 @@
         };
         efi.canTouchEfiVariables = true;
       };
-      initrd.verbose = false;
       plymouth.enable = true;
       consoleLogLevel = 3;
       kernelParams = [

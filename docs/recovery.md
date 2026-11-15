@@ -99,6 +99,36 @@ sudo nixos-rebuild switch --rollback
 O rollback do sistema reutiliza a configuração anterior; os dados dos
 aplicativos são recuperados pelos snapshots Restic quando necessário.
 
+### Falha do kernel durante a inicialização
+
+Se aparecer `Kernel panic` após uma atualização, reinicie e selecione uma geração
+anterior no systemd-boot. Preserve essa geração enquanto testa a correção.
+O desktop usa CachyOS por padrão e oferece a especialização `cachyos-lts` no
+menu de boot. Teste essa alternativa se o kernel padrão falhar, ou selecione uma
+geração anterior que você já tenha iniciado com sucesso. Ambos os kernels são
+fixados pelo input `nix-cachyos-kernel` no lock; uma construção bem-sucedida
+não confirma o boot no hardware. O Zen 7.3.4-zen1 causava um panic em
+`bh_worker` antes do login; o problema
+está documentado em [NixOS/nixpkgs#587387](https://github.com/NixOS/nixpkgs/issues/587387).
+
+Após iniciar uma geração funcional, construa a configuração corrigida:
+
+```sh
+revacholctl build --cores 0 --max-jobs auto
+```
+
+Depois de revisar o resultado, prepare a geração para testar no próximo boot:
+
+```sh
+revacholctl boot --cores 0 --max-jobs auto
+```
+
+Esse último comando altera a configuração de boot e deve ser executado
+conscientemente pelo administrador. Reinicie quando puder testar e confira
+`uname -r`, o login gráfico e os dispositivos. O build valida a construção da
+imagem, mas não comprova que ela inicializa neste hardware; esse teste exige
+reiniciar. Se falhar, selecione novamente a geração anterior.
+
 Se voltar a uma geração anterior à migração de Git e Zsh para XDG, as cópias dos
 arquivos antigos ficam em `~/.local/state/revachol/legacy/`. Os históricos originais
 também permanecem no home. Restaure essas preferências se a geração antiga ainda
