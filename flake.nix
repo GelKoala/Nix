@@ -25,6 +25,10 @@
       url = "github:h4rldev/fluxer-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    codex-desktop-linux = {
+      url = "github:ilysenko/codex-desktop-linux";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     hermes-agent.url = "github:NousResearch/hermes-agent";
     pi-learning = {
       url = "github:amosblomqvist/learn";

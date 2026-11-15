@@ -24,7 +24,12 @@ in
     };
 
   flake.modules.homeManager.applications =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       apps = config.revachol.user.apps;
       archiveManager = "org.kde.ark.desktop";
@@ -52,6 +57,7 @@ in
         protonmail-bridge
         zen-browser
         vivaldi
+        ntfs3g
       ];
 
       programs.kitty = {
@@ -60,6 +66,20 @@ in
       };
 
       xdg = {
+        # Keep the autostart entry on the same package as home.packages.
+        # JamesDSP's own entry otherwise retains an old /nix/store path.
+        configFile."autostart/jdsp-gui.desktop".text = ''
+          [Desktop Entry]
+          Type=Application
+          Name=JamesDSP for Linux
+          Exec=${lib.getExe pkgs.jamesdsp} --tray
+          Icon=jamesdsp
+          StartupNotify=false
+          Terminal=false
+          X-GNOME-Autostart-enabled=true
+          X-KDE-autostart-after=panel
+          X-KDE-autostart-phase=2
+        '';
         configFile."mimeapps.list".force = true;
         mimeApps = {
           enable = true;

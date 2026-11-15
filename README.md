@@ -3,9 +3,13 @@
 Configuração NixOS + Home Manager com `flake-parts` e `import-tree`, seguindo o
 [padrão dendrítico](https://github.com/mightyiam/dendritic).
 
-O desktop oferece Niri e Plasma Wayland, com login pelo greetd + ReGreet.
+O desktop oferece Niri, Umbriel e Plasma Wayland, com login pelo greetd + ReGreet.
 O ReGreet permite escolher a sessão e memoriza a última escolha de cada usuário.
 A preferência NixOS da máquina permanece Niri.
+
+A sessão Umbriel usa o pacote original do nixpkgs e sua configuração inicial
+padrão, editável sem rebuild. Consulte [como configurar o Umbriel](docs/umbriel.md).
+Depois de aplicar a configuração, escolha **Umbriel** no ReGreet.
 
 ## Organização
 
@@ -27,8 +31,11 @@ modules/
 │   ├── session.nix            # integração das sessões e chaveiro
 │   ├── login.nix              # greetd + ReGreet
 │   ├── niri.nix               # compositor e ativação do Noctalia
+│   ├── umbriel.nix            # sessão Umbriel e configuração editável
+│   ├── noctalia.nix           # shell e utilitários usados pelo Niri
 │   ├── plasma.nix             # sessão Plasma
 │   ├── _niri/                 # KDL editável: layout, atalhos e regras de janelas
+│   ├── _umbriel/              # TOML editável com o ponto de partida upstream
 │   └── appearance/            # todas as integrações de tema e seus recursos
 │       ├── theme.nix          # Stylix, fontes e cursor
 │       ├── niri.nix           # cores do compositor
@@ -105,6 +112,7 @@ A base também configura Home Manager para o usuário compartilhado.
 | Infraestrutura das sessões | `modules/desktop/session.nix`, módulo `desktop` |
 | Login | `modules/desktop/login.nix`, módulo `regreet` |
 | Funcionamento de Niri e Noctalia | `modules/desktop/niri.nix`, módulo `niri` |
+| Sessão Umbriel e configuração editável | `modules/desktop/umbriel.nix` e `modules/desktop/_umbriel/config.toml` |
 | Plasma e integração do cofre de senhas | `modules/desktop/plasma.nix` |
 | Tema, fontes e cursor | `modules/desktop/appearance/theme.nix`, módulo `appearance` |
 | Integrações visuais das sessões e apps | `modules/desktop/appearance/` |

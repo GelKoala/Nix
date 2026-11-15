@@ -10,6 +10,7 @@
       dolphin = prev.kdePackages.dolphin;
     })
     (import ../../packages/overrides/vivaldi.nix)
+    (import ../../packages/overrides/github-desktop.nix)
     (import ../../packages/overrides/appimage.nix)
     (import ../../packages/overrides/liborbispkg.nix)
     (import ../../packages/overrides/qimgv.nix)

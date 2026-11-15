@@ -22,6 +22,7 @@ in
       modules.nixos.amdgpu
       modules.nixos.desktop-peripherals
       modules.nixos.niri
+      modules.nixos.umbriel
       modules.nixos.plasma
       modules.nixos.development
       modules.nixos.gaming

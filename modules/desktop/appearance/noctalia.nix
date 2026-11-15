@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.modules.homeManager.niri =
+  flake.modules.homeManager.noctalia =
     { config, ... }:
     let
       cfg = config.revachol.appearance;

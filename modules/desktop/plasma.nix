@@ -20,6 +20,13 @@ in
         };
         programs.kde-pim.enable = false;
 
+        # Plasma otherwise starts Baloo alongside KWin, before the display
+        # variables are imported. Only order it; Niri must not start Plasma.
+        systemd.user.services.kde-baloo = {
+          overrideStrategy = "asDropin";
+          after = [ "plasma-core.target" ];
+        };
+
         # Share GNOME Keyring with Niri, including Chromium's Secret portal.
         xdg.portal.config.kde = {
           default = [ "kde" ];

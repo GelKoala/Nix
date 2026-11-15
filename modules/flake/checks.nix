@@ -43,6 +43,11 @@ in
           modules.nixos.workstation
           modules.nixos.niri
         ]).config;
+      umbrielWorkstation =
+        (makeSystem [
+          modules.nixos.workstation
+          modules.nixos.umbriel
+        ]).config;
       home = configuration: configuration.home-manager.users.${user.username};
       niriCheck =
         name: configuration:
@@ -60,6 +65,12 @@ in
             niri validate --config config.kdl
             touch "$out"
           '';
+      umbrielCheck =
+        name: configuration:
+        pkgs.runCommand name { nativeBuildInputs = [ configuration.programs.umbriel.package ]; } ''
+          umbriel config validate -c ${../desktop/_umbriel/config.toml}
+          touch "$out"
+        '';
     in
     {
       checks.revacholctl =
@@ -78,6 +89,7 @@ in
       checks.base-headless =
         assert lib.assertMsg (
           !headless.programs.niri.enable
+          && !headless.programs.umbriel.enable
           && !headless.services.greetd.enable
           && !headless.services.xserver.enable
           && !headless.hardware.graphics.enable
@@ -106,12 +118,31 @@ in
 
       checks.niri-desktop = niriCheck "niri-desktop" config.flake.nixosConfigurations.desktop.config;
 
+      checks.umbriel-workstation =
+        assert lib.assertMsg (
+          umbrielWorkstation.programs.umbriel.enable
+          && !umbrielWorkstation.programs.niri.enable
+          && !((home umbrielWorkstation).programs.noctalia.enable or false)
+          && !((home umbrielWorkstation).xdg.configFile ? "umbriel/host.toml")
+          && !((home umbrielWorkstation).xdg.configFile ? "umbriel/stylix.toml")
+          && !umbrielWorkstation.systemd.user.services.umbriel.restartIfChanged
+          && !umbrielWorkstation.systemd.user.services.umbriel.stopIfChanged
+        ) "A sessão Umbriel deixou de ser independente ou passou a encerrar durante rebuilds.";
+        builtins.seq umbrielWorkstation.system.build.toplevel.drvPath (
+          umbrielCheck "umbriel-workstation" umbrielWorkstation
+        );
+
+      checks.umbriel-desktop = builtins.seq config.flake.nixosConfigurations.desktop.config.system.build.toplevel.drvPath (
+        umbrielCheck "umbriel-desktop" config.flake.nixosConfigurations.desktop.config
+      );
+
       checks.home-layout =
         pkgs.runCommand "home-layout"
           {
             nativeBuildInputs = [
               pkgs.bash
               pkgs.git
+              pkgs.git-lfs
               pkgs.zsh
             ];
           }
@@ -125,6 +156,7 @@ in
             test "$(git config --file ${
               (home headless).xdg.configFile."git/config".source
             } --get user.email)" = ${lib.escapeShellArg user.git.email}
+            GIT_CONFIG_GLOBAL=${(home headless).xdg.configFile."git/config".source} git lfs install --skip-repo
             zsh -n ${(home headless).home.file.".config/zsh/.zshrc".source}
             touch "$out"
           '';

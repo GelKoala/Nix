@@ -1,0 +1,26 @@
+--- a/app/src/main-process/main.ts
++++ b/app/src/main-process/main.ts
+@@ -237,6 +237,23 @@
+ }
+ 
+ async function handleCommandLineArguments(argv: string[]) {
++  // Linux desktop entries deliver protocol URLs as command line arguments,
++  // both on startup and through Electron's second-instance event.
++  if (process.platform === 'linux') {
++    const prefixes = Array.from(possibleProtocols, protocol => `${protocol}://`)
++    const url = argv.find(arg => prefixes.some(prefix => arg.startsWith(prefix)))
++    if (url) {
++      try {
++        new URL(url)
++      } catch (error) {
++        log.error('Unable to parse protocol URL', error)
++        return
++      }
++      handleAppURL(url)
++      return
++    }
++  }
++
+   const args = parseCommandLineArgs(argv, {
+     boolean: ['protocol-launcher'],
+   })
