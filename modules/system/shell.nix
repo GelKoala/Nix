@@ -9,6 +9,7 @@
     }:
     let
       host = config.revachol.host;
+      # Atalhos do shell e caminhos editáveis desta máquina.
       aliases = {
         ll = "ls -l";
         ".." = "cd ..";
@@ -20,6 +21,7 @@
         "home.nix" = "nvim ${lib.escapeShellArg "${host.configDirectory}/modules/hosts/user.nix"}";
         desligar-em-2h = "shutdown +120";
       };
+      # Instala o revacholctl com o repositório e o host escolhidos no inventário.
       management = pkgs.writeShellApplication {
         name = "revacholctl";
         runtimeInputs = [
@@ -64,7 +66,7 @@
       programs.zsh = {
         enable = true;
         dotDir = "${config.xdg.configHome}/zsh";
-        # NixOS already initializes completion and the prompt.
+        # O NixOS inicializa o prompt e as sugestões de comandos.
         enableCompletion = false;
         history = {
           path = "${config.xdg.stateHome}/zsh/history";

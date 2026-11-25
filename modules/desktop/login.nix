@@ -1,6 +1,8 @@
 { ... }:
 {
   flake.modules.nixos.regreet = { config, ... }: {
+    # Sistema — tela de login e seleção da sessão gráfica.
+    # ReGreet habilita greetd; seu PAM inclui o login com GNOME Keyring.
     services.displayManager.regreet = {
       enable = true;
       cageArgs = [
@@ -11,9 +13,7 @@
       ];
     };
 
-    # ReGreet habilita greetd, cujo PAM de login desbloqueia o GNOME Keyring.
-
-    # Cage uses XKB environment variables for the greeter keyboard.
+    # Teclado da tela de login — Cage recebe o layout por variáveis XKB.
     systemd.services.greetd.environment = {
       XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
       XKB_DEFAULT_VARIANT = config.services.xserver.xkb.variant;

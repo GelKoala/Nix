@@ -63,8 +63,8 @@
           export PI_SKIP_VERSION_CHECK=1
           export PI_TELEMETRY=0
           cd ${lib.escapeShellArg workspace}
-          # Explicit CLI defaults avoid auth-based fallback to a paid provider.
-          # Subagent model arguments come last and retain their own profile.
+          # Defaults explícitos evitam fallback por autenticação para outro provedor.
+          # Argumentos dos subagentes vêm por último e mantêm o próprio perfil.
           exec ${lib.getExe pkgs.pi-coding-agent} \
             --provider openai-codex \
             --model gpt-5.6-sol:medium \
@@ -105,40 +105,71 @@
         };
 
         home.activation.piLearningProject = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          target=${lib.escapeShellArg "${workspace}/.pi"}
+          workspace=${lib.escapeShellArg workspace}
+          target="$workspace/.pi"
 
-          if [[ -L "$target" ]]; then
-            $DRY_RUN_CMD rm "$target"
-          elif [[ -e "$target" && ! -d "$target" ]]; then
-            echo "Pi: refusing to replace non-directory $target"
-            exit 1
-          fi
+          # Valide todos os conflitos antes de criar diretórios ou mover arquivos.
+          for directory in "$workspace" "$workspace/viz"; do
+            if [[ ( -e "$directory" || -L "$directory" ) && ! -d "$directory" ]]; then
+              echo "Pi: o caminho precisa ser um diretório: $directory" >&2
+              exit 1
+            fi
+          done
 
-          $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg workspace}
-          $DRY_RUN_CMD mkdir -p "$target"
-
-          if [[ -L "$target/settings.json" ]]; then
-            $DRY_RUN_CMD rm "$target/settings.json"
-          fi
-
-          if [[ -L "$target/APPEND_SYSTEM.md" ]]; then
-            $DRY_RUN_CMD rm "$target/APPEND_SYSTEM.md"
-          fi
-
-          $DRY_RUN_CMD install -m 0644 ${settings} "$target/settings.json"
-
-          for resource in extensions skills agents; do
-            resourceTarget="$target/$resource"
-
-            if [[ -e "$resourceTarget" && ! -L "$resourceTarget" ]]; then
-              echo "Pi: refusing to replace existing $resourceTarget"
+          if [[ ! -L "$target" ]]; then
+            if [[ -e "$target" && ! -d "$target" ]]; then
+              echo "Pi: o caminho precisa ser um diretório: $target" >&2
               exit 1
             fi
 
-            $DRY_RUN_CMD ln -sfnT "${resources}/$resource" "$resourceTarget"
-          done
+            if [[ -e "$target/settings.json" && ! -L "$target/settings.json" && ! -f "$target/settings.json" ]]; then
+              echo "Pi: settings.json precisa ser um arquivo: $target/settings.json" >&2
+              exit 1
+            fi
 
-          $DRY_RUN_CMD mkdir -p ${lib.escapeShellArg "${workspace}/viz"}
+            for resource in extensions skills agents; do
+              resourceTarget="$target/$resource"
+              if [[ -e "$resourceTarget" && ! -L "$resourceTarget" ]]; then
+                echo "Pi: recurso local precisa ser preservado manualmente: $resourceTarget" >&2
+                exit 1
+              fi
+            done
+          fi
+
+          # Guarde também links legados: seus destinos podem conter dados locais.
+          # -T impede que um diretório de backup seja interpretado como destino;
+          # --backup=numbered conserva todas as versões anteriores.
+          piBackupEntry() {
+            run mv -T --backup=numbered -- "$1" "$1.backup"
+          }
+
+          if [[ -L "$target" ]]; then
+            piBackupEntry "$target"
+          fi
+          run mkdir -p -- "$target" "$workspace/viz"
+
+          if [[ -L "$target/settings.json" ]] || ! cmp -s -- ${settings} "$target/settings.json"; then
+            if [[ -L "$target/settings.json" || -f "$target/settings.json" ]]; then
+              piBackupEntry "$target/settings.json"
+            fi
+            run install -m 0644 -- ${settings} "$target/settings.json"
+          fi
+
+          if [[ -L "$target/APPEND_SYSTEM.md" ]]; then
+            piBackupEntry "$target/APPEND_SYSTEM.md"
+          fi
+
+          for resource in extensions skills agents; do
+            resourceTarget="$target/$resource"
+            if [[ -L "$resourceTarget" ]]; then
+              if [[ "$(readlink -- "$resourceTarget")" == "${resources}/$resource" ]]; then
+                continue
+              fi
+              piBackupEntry "$resourceTarget"
+            fi
+            run ln -sT -- "${resources}/$resource" "$resourceTarget"
+          done
+          unset -f piBackupEntry
         '';
       };
     };

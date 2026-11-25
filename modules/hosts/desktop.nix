@@ -10,11 +10,16 @@ let
 in
 {
   revachol.inventory.hosts.desktop = {
+    # Identidade da máquina e nome usado nos comandos de rebuild.
     flakeName = "desktop";
     system = "x86_64-linux";
     hostname = "gelkola";
     timezone = "America/Sao_Paulo";
     locale = "pt_BR.UTF-8";
+
+    # Cópia editável usada pelo revacholctl e pelas configurações das sessões.
+    # Niri e Umbriel leem seus arquivos daqui, permitindo alterações sem rebuild.
+    configDirectory = "${user.homeDirectory}/.revachol";
   };
 
   flake.nixosConfigurations.${host.flakeName} = inputs.nixpkgs.lib.nixosSystem {
@@ -36,7 +41,8 @@ in
       md.containers
       md.gaming
       md.backups
-      ({ lib, ... }: {
+      ({ config, lib, ... }: {
+        # Disco de dados já existente nesta máquina.
         fileSystems."/storage" = {
           device = "/dev/disk/by-uuid/363af083-f816-44d5-95a6-f098aef4d67c";
           fsType = "btrfs";
@@ -55,11 +61,29 @@ in
           substituters = [ "https://cache.lantian.pub/lantian" ];
           trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
         };
+
+        # Retenção do sistema: mantém dez gerações até a selecionada.
+        # Após rollback, também preserva as gerações posteriores à selecionada.
+        # O limite do menu de boot é independente; não apaga gerações da Store.
+        # Desliga a exclusão por idade para não encurtar essa retenção.
+        nix.gc.options = "";
+        systemd.services.nix-gc.preStart = ''
+          ${lib.getExe' config.nix.package "nix-env"} \
+            --profile /nix/var/nix/profiles/system --delete-generations +10
+        '';
+
         services.displayManager.defaultSession = "niri";
         system.stateVersion = "25.11";
 
         revachol = {
           inherit host user;
+
+          # Paleta compartilhada pelo sistema e pelas integrações do desktop.
+          # Escolha o nome de um YAML em desktop/appearance/_themes, sem a extensão.
+          appearance.theme = "min-dark";
+
+          # Backup: destino, montagem necessária e dados adicionais protegidos.
+          # Alterar o destino não move o repositório nem sua chave de recuperação.
           backup = {
             directory = "/storage/Backup/NixOS/${host.flakeName}";
             mountPoint = "/storage";
@@ -77,8 +101,16 @@ in
             hm.pi
           ];
           home.stateVersion = "25.11";
+
+          # Projeto de estudo: notas, registros de sessões em Registro/ e visuais em viz/.
+          # Alterar o caminho prepara o novo destino; as notas existentes não são movidas.
           revachol.pi.directory = "/storage/Estudo/Revachol/2. Estudo/Aprendizado";
 
+          # Relatórios de desempenho do MangoHud, capturados com Shift esquerdo + F2.
+          # A criação da pasta segue esta opção; os relatórios antigos não são movidos.
+          programs.mangohud.settings.output_folder = "${user.homeDirectory}/Relatorios/MangoHud";
+
+          # Monitores, widgets e caminhos de wallpapers específicos desta máquina.
           xdg.configFile."niri/host.kdl".text = builtins.readFile ./_desktop/niri.kdl;
           programs.noctalia.settings = builtins.fromTOML (builtins.readFile ./_desktop/noctalia.toml);
         };

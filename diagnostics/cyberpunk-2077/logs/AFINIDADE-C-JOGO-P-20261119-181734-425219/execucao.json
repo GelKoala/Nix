@@ -1,0 +1,153 @@
+{
+  "pid": 15024,
+  "environment": {
+    "DXVK_STATE_CACHE_PATH": "/storage/Jogos/Steam/steamapps/shadercache/1091500/DXVK_state_cache",
+    "MANGOHUD": "1",
+    "MESA_DISK_CACHE_READ_ONLY_FOZ_DBS": "steam_cache,steam_precompiled,steam_precompiled_049c3679665037db",
+    "MESA_DISK_CACHE_SINGLE_FILE": "1",
+    "MESA_GLSL_CACHE_DIR": "/storage/Jogos/Steam/steamapps/shadercache/1091500",
+    "MESA_GLSL_CACHE_MAX_SIZE": "5G",
+    "MESA_SHADER_CACHE_DIR": "/storage/Jogos/Steam/steamapps/shadercache/1091500",
+    "MESA_SHADER_CACHE_MAX_SIZE": "5G",
+    "PROTON_CRASH_REPORT_DIR": "/tmp/proton_crashreports",
+    "PROTON_FSR4_INDICATOR": "0",
+    "PROTON_FSR4_UPGRADE": "1",
+    "STEAM_COMPAT_APP_ID": "1091500",
+    "STEAM_COMPAT_CLIENT_INSTALL_PATH": "/home/gelkola/.local/share/Steam",
+    "STEAM_COMPAT_CONFIG": "gamedrive,vkd3dbindlesstb,",
+    "STEAM_COMPAT_DATA_PATH": "/storage/Jogos/Steam/steamapps/compatdata/1091500",
+    "STEAM_COMPAT_FLAGS": "search-cwd",
+    "STEAM_COMPAT_INSTALL_PATH": "/storage/Jogos/Steam/steamapps/common/Cyberpunk 2077",
+    "STEAM_COMPAT_LIBRARY_PATHS": "/storage/Jogos/Steam/steamapps",
+    "STEAM_COMPAT_MEDIA_PATH": "/storage/Jogos/Steam/steamapps/shadercache/1091500/fozmediav1",
+    "STEAM_COMPAT_MOUNTS": "/storage/Jogos/Steam:/home/gelkola/.local/share/Steam/steamapps/common/Steamworks Shared:/storage/Jogos/Steam/steamapps/common/SteamLinuxRuntime_4",
+    "STEAM_COMPAT_PROTON": "1",
+    "STEAM_COMPAT_SHADER_PATH": "/storage/Jogos/Steam/steamapps/shadercache/1091500",
+    "STEAM_COMPAT_TOOL_PATHS": "/home/gelkola/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261015-slr-x86_64_v3:/storage/Jogos/Steam/steamapps/common/SteamLinuxRuntime_4",
+    "STEAM_COMPAT_TRANSCODED_MEDIA_PATH": "/storage/Jogos/Steam/steamapps/shadercache/1091500",
+    "SteamAppId": "1091500",
+    "SteamGameId": "1091500",
+    "VK_DRIVER_FILES": "/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/broadcom_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/intel_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/powervr_mesa_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/virtio_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/lvp_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/panfrost_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/dzn_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/asahi_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/radeon_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/intel_hasvk_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/nouveau_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/freedreno_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/gfxstream_vk_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/broadcom_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/asahi_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/panfrost_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/freedreno_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/nouveau_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/lvp_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/dzn_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/gfxstream_vk_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/radeon_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/powervr_mesa_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/intel_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/intel_hasvk_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/virtio_icd.i686.json",
+    "VK_ICD_FILENAMES": "/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/broadcom_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/intel_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/powervr_mesa_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/virtio_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/lvp_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/panfrost_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/dzn_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/asahi_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/radeon_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/intel_hasvk_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/nouveau_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/freedreno_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/gfxstream_vk_icd.x86_64.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/broadcom_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/asahi_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/panfrost_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/freedreno_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/nouveau_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/lvp_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/dzn_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/gfxstream_vk_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/radeon_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/powervr_mesa_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/intel_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/intel_hasvk_icd.i686.json:/usr/lib/pressure-vessel/overrides/share/vulkan/icd.d/virtio_icd.i686.json",
+    "VK_IMPLICIT_LAYER_PATH": "/usr/lib/pressure-vessel/overrides/share/vulkan/implicit_layer.d",
+    "VK_LAYER_PATH": "/usr/lib/pressure-vessel/overrides/share/vulkan/explicit_layer.d",
+    "LD_PRELOAD": "/home/gelkola/.local/share/Steam/steamrt64/gameoverlayrenderer.so:/home/gelkola/.local/share/Steam/steamrt32/gameoverlayrenderer.so:/tmp/pressure-vessel-libs-X3MRTV/${PLATFORM}/libMangoHud_shim.so",
+    "WINEDLLPATH": "/home/gelkola/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261015-slr-x86_64_v3/files/lib/vkd3d:/home/gelkola/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261015-slr-x86_64_v3/files/lib/wine",
+    "WINE_GST_REGISTRY_DIR": "/storage/Jogos/Steam/steamapps/compatdata/1091500/gstreamer-1.0/",
+    "WINEPREFIX": "/storage/Jogos/Steam/steamapps/compatdata/1091500/pfx/",
+    "WINEDEBUG": "-all",
+    "DXVK_LOG_LEVEL": "none",
+    "VKD3D_DEBUG": "none",
+    "VKD3D_SHADER_DEBUG": "none",
+    "WINEFSYNC": "1",
+    "WINE_LARGE_ADDRESS_AWARE": "1",
+    "VKD3D_CONFIG": "force_bindless_texel_buffer",
+    "PROTON_USE_XALIA": "1",
+    "WINE_CRASH_REPORT_DIR": "/tmp/proton_crashreports",
+    "DXVK_NVAPI_SET_NGX_DEBUG_OPTIONS": "DLSSIndicator=0,DLSSGIndicator=0,",
+    "DXVK_ENABLE_NVAPI": "1",
+    "WINEDLLOVERRIDES": "steam.exe=b;dotnetfx35.exe=b;dotnetfx35setup.exe=b;beclient.dll=b,n;beclient_x64.dll=b,n;winebth.sys=d;opencl=n,d;d3d11=n;d3d10core=n;d3d9=n;dxgi=n;d3d12=n;d3d12core=n;nvapi64=n;nvofapi64=n;nvapi=n;nvcuda=b",
+    "WINE_UPSCALER_REPLACE": "fsr4",
+    "PROTON_VOICE_FILES": "/storage/Jogos/Steam/steamapps/common/Proton Voice Files",
+    "WINE_LD_PRELOAD": "/home/gelkola/.local/share/Steam/steamrt64/gameoverlayrenderer.so:/home/gelkola/.local/share/Steam/steamrt32/gameoverlayrenderer.so:/tmp/pressure-vessel-libs-X3MRTV/${PLATFORM}/libMangoHud_shim.so",
+    "WINEPRELOADRESERVE": "140000000-14581b000",
+    "WINESERVERSOCKET": "338",
+    "WINELOADERNOEXEC": "1"
+  },
+  "mapped_files": [
+    "/home/gelkola/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261015-slr-x86_64_v3/files/lib/wine/i386-unix/wine64",
+    "/home/gelkola/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261015-slr-x86_64_v3/files/lib/wine/i386-unix/wine64-preloader",
+    "/home/gelkola/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261015-slr-x86_64_v3/files/lib/wine/x86_64-unix/ntdll.so",
+    "/home/gelkola/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261015-slr-x86_64_v3/files/lib/wine/x86_64-unix/winex11.so",
+    "/home/gelkola/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261015-slr-x86_64_v3/files/lib/wine/x86_64-windows/ntdll.dll",
+    "/home/gelkola/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261015-slr-x86_64_v3/files/lib/wine/x86_64-windows/winex11.drv",
+    "/nix/store/a0f36qyh58ry6dxh0si5l459wy74y3km-mangohud-0.8.4/lib/mangohud/libMangoHud.so",
+    "/nix/store/a0f36qyh58ry6dxh0si5l459wy74y3km-mangohud-0.8.4/lib/mangohud/libMangoHud_shim.so",
+    "/nix/store/x6c8ff2w13g4s2xr5bw2algpn7sb2k2f-mesa-26.3.0/lib/libvulkan_radeon.so",
+    "/storage/Jogos/Steam/steamapps/common/Cyberpunk 2077/bin/x64/amd_fidelityfx_framegeneration_dx12.dll",
+    "/storage/Jogos/Steam/steamapps/common/Cyberpunk 2077/bin/x64/amd_fidelityfx_loader_dx12.dll",
+    "/storage/Jogos/Steam/steamapps/common/Cyberpunk 2077/bin/x64/amd_fidelityfx_upscaler_dx12.dll",
+    "/storage/Jogos/Steam/steamapps/compatdata/1091500/pfx/drive_c/windows/system32/amdxcffx64.dll",
+    "/storage/Jogos/Steam/steamapps/compatdata/1091500/pfx/drive_c/windows/system32/d3d12.dll",
+    "/storage/Jogos/Steam/steamapps/compatdata/1091500/pfx/drive_c/windows/system32/d3d12core.dll"
+  ],
+  "ancestry": [
+    [
+      "15024",
+      "GameThread"
+    ],
+    [
+      "14490",
+      "pv-adverb"
+    ],
+    [
+      "14355",
+      "srt-bwrap"
+    ],
+    [
+      "14350",
+      "reaper"
+    ],
+    [
+      "14349",
+      "steam-runtime-s"
+    ],
+    [
+      "9000",
+      "x86_64-linux-gn"
+    ],
+    [
+      "8989",
+      "srt-client-cont"
+    ],
+    [
+      "8961",
+      "steam"
+    ],
+    [
+      "8922",
+      "bash"
+    ],
+    [
+      "8914",
+      "bwrap"
+    ],
+    [
+      "1910",
+      "systemd"
+    ],
+    [
+      "1",
+      "systemd"
+    ]
+  ],
+  "power_profile": "performance",
+  "gamemode": "gamemode is inactive",
+  "gpu": "0000:03:00.0",
+  "vram_total_mib": 8144.0,
+  "cenario": "AFINIDADE-C-JOGO-P",
+  "cpu_types": {
+    "11": "P",
+    "9": "P",
+    "7": "P",
+    "5": "P",
+    "3": "P",
+    "14": "E",
+    "1": "P",
+    "12": "E",
+    "10": "P",
+    "8": "P",
+    "6": "P",
+    "4": "P",
+    "15": "E",
+    "2": "P",
+    "13": "E",
+    "0": "P"
+  },
+  "sampling_s": 1,
+  "seconds": 25,
+  "note": "Teste de afinidade ao vivo no mesmo processo e local de jogo.",
+  "status": "completa",
+  "frame_log_mode": "sem_captura",
+  "start_local": "2026-11-19T18:17:38.603221-03:00"
+}

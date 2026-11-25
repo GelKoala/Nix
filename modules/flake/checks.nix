@@ -14,6 +14,7 @@ in
     { pkgs, system, ... }:
     let
       testHome = "/tmp/revachol-check/home with spaces";
+      piWorkspace = "${testHome}/Projeto de estudo";
       # isContainer dispensa discos e bootloader apenas nestas composições de teste.
       makeSystem =
         selectedModules:
@@ -63,6 +64,22 @@ in
           personalSettings
         ]).config;
       home = configuration: configuration.home-manager.users.${user.username};
+      # Avalia apenas o Home Manager para testar a preparação do projeto do Pi.
+      piHome =
+        (inputs.home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+          modules = [
+            modules.homeManager.pi
+            {
+              home = {
+                inherit (user) username;
+                homeDirectory = testHome;
+                stateVersion = "25.11";
+              };
+              revachol.pi.directory = piWorkspace;
+            }
+          ];
+        }).config;
       isMinimal =
         configuration:
         !(configuration ? home-manager)
@@ -200,6 +217,12 @@ in
       checks.umbriel-desktop = builtins.seq config.flake.nixosConfigurations.desktop.config.system.build.toplevel.drvPath (
         umbrielCheck "umbriel-desktop" config.flake.nixosConfigurations.desktop.config
       );
+
+      checks.pi-project = pkgs.runCommand "pi-project" { nativeBuildInputs = [ pkgs.bash ]; } ''
+        bash ${../../tests/pi-project.sh} ${lib.escapeShellArg piWorkspace} \
+          ${pkgs.writeText "pi-project-activation.sh" piHome.home.activation.piLearningProject.data}
+        touch "$out"
+      '';
 
       checks.home-layout =
         pkgs.runCommand "home-layout"

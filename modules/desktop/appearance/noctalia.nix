@@ -3,71 +3,79 @@
   flake.modules.homeManager.noctalia =
     { config, ... }:
     let
-      cfg = config.revachol.appearance;
-      colors = config.lib.stylix.colors;
-      hex = color: "#${color}";
-      noctaliaPalette = {
-        dark = {
-          mPrimary = hex colors.base0D;
-          mOnPrimary = hex colors.base00;
-          mSecondary = hex colors.base0B;
-          mOnSecondary = hex colors.base00;
-          mTertiary = hex colors.base08;
-          mOnTertiary = hex colors.base00;
-          mError = hex colors.base08;
-          mOnError = hex colors.base00;
-          mSurface = hex colors.base00;
-          mOnSurface = hex colors.base05;
-          mSurfaceVariant = hex colors.base01;
-          mOnSurfaceVariant = hex colors.base04;
-          mOutline = hex colors.base03;
-          mShadow = hex colors.base00;
-          mHover = hex colors.base02;
-          mOnHover = hex colors.base05;
+      themeName = config.revachol.appearance.themeName;
+      colors = config.lib.stylix.colors.withHashtag;
+    in
+    {
+      # Integração: usamos as cores do Stylix com o mapeamento abaixo.
+      # O alvo automático mudaria cores, fonte e outras preferências do Noctalia.
+      stylix.targets.noctalia.enable = false;
 
+      programs.noctalia = {
+        # Comportamento e layout do painel e widgets; os ajustes da máquina vêm do host.
+        settings = (builtins.fromTOML (builtins.readFile ./_noctalia/settings.toml)) // {
+          theme = {
+            mode = "dark";
+            source = "custom";
+            custom_palette = themeName;
+            # Mantém os fundos pretos; os demais papéis de cor seguem a paleta.
+            pure_black_dark = true;
+          };
+        };
+
+        # Paleta: o módulo nativo gera noctalia/palettes/<tema>.json.
+        # O nome e as cores seguem revachol.appearance.theme, escolhido no host.
+        customPalettes.${themeName}.dark = {
+          # Interface: destaques, superfícies, texto e estados.
+          mPrimary = colors.base0D;
+          mOnPrimary = colors.base00;
+          mSecondary = colors.base0B;
+          mOnSecondary = colors.base00;
+          mTertiary = colors.base08;
+          mOnTertiary = colors.base00;
+          mError = colors.base08;
+          mOnError = colors.base00;
+          mSurface = colors.base00;
+          mOnSurface = colors.base05;
+          mSurfaceVariant = colors.base01;
+          mOnSurfaceVariant = colors.base04;
+          mOutline = colors.base03;
+          mShadow = colors.base00;
+          mHover = colors.base02;
+          mOnHover = colors.base05;
+
+          # Cores de terminal fornecidas pela paleta do Noctalia.
           terminal = {
-            background = hex colors.base00;
-            foreground = hex colors.base05;
-            cursor = hex colors.base05;
-            cursorText = hex colors.base00;
-            selectionBg = hex colors.base02;
-            selectionFg = hex colors.base05;
+            background = colors.base00;
+            foreground = colors.base05;
+            cursor = colors.base05;
+            cursorText = colors.base00;
+            selectionBg = colors.base02;
+            selectionFg = colors.base05;
 
             normal = {
-              black = hex colors.base00;
-              red = hex colors.base08;
-              green = hex colors.base0B;
-              yellow = hex colors.base0A;
-              blue = hex colors.base0D;
-              magenta = hex colors.base0E;
-              cyan = hex colors.base0C;
-              white = hex colors.base05;
+              black = colors.base00;
+              red = colors.base08;
+              green = colors.base0B;
+              yellow = colors.base0A;
+              blue = colors.base0D;
+              magenta = colors.base0E;
+              cyan = colors.base0C;
+              white = colors.base05;
             };
 
             bright = {
-              black = hex colors.base03;
-              red = hex colors.base08;
-              green = hex colors.base0B;
-              yellow = hex colors.base0A;
-              blue = hex colors.base0D;
-              magenta = hex colors.base0E;
-              cyan = hex colors.base0C;
-              white = hex colors.base07;
+              black = colors.base03;
+              red = colors.base08;
+              green = colors.base0B;
+              yellow = colors.base0A;
+              blue = colors.base0D;
+              magenta = colors.base0E;
+              cyan = colors.base0C;
+              white = colors.base07;
             };
           };
         };
       };
-    in
-    {
-      stylix.targets.noctalia.enable = false;
-      programs.noctalia.settings = (builtins.fromTOML (builtins.readFile ./_noctalia/settings.toml)) // {
-        theme = {
-          mode = "dark";
-          source = "custom";
-          custom_palette = cfg.themeName;
-          pure_black_dark = true;
-        };
-      };
-      xdg.configFile."noctalia/palettes/${cfg.themeName}.json".text = builtins.toJSON noctaliaPalette;
     };
 }

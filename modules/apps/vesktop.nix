@@ -5,6 +5,8 @@
     { pkgs, ... }:
     {
       # Impede que o WebRTC ajuste automaticamente o volume de entrada.
+      # O módulo Home Manager fixado no lock não oferece commandLineArgs.
+      # Este wrapper só acrescenta o argumento; a versão continua vindo do nixpkgs.
       home.packages = [
         (pkgs.symlinkJoin {
           name = "vesktop";

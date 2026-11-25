@@ -3,16 +3,14 @@
   flake.modules.homeManager.personalbase =
     { config, lib, ... }:
     {
-      xdg = {
-        enable = true;
-      };
+      xdg.enable = true;
 
       home.sessionVariables = {
         NPM_CONFIG_CACHE = "${config.xdg.cacheHome}/npm";
         PYTHON_HISTORY = "${config.xdg.stateHome}/python/history";
       };
 
-      # Retain the old configuration and copy histories once on migration.
+      # Copia históricos sem sobrescrever os novos e guarda configurações legadas.
       home.activation.xdgApplicationState = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         run mkdir -p ${lib.escapeShellArg "${config.xdg.cacheHome}/npm"} \
           ${lib.escapeShellArg "${config.xdg.stateHome}/python"} \
@@ -23,8 +21,8 @@
         for application in python zsh; do
           oldHistory="$homeDirectory/.''${application}_history"
           newHistory="$stateDirectory/$application/history"
-          if [[ -f "$oldHistory" && ! -e "$newHistory" ]]; then
-            run cp -p -- "$oldHistory" "$newHistory"
+          if [[ -f "$oldHistory" && ! -e "$newHistory" && ! -L "$newHistory" ]]; then
+            run cp -pT --update=none -- "$oldHistory" "$newHistory"
           fi
         done
 
@@ -33,7 +31,7 @@
           legacy="$homeDirectory/$name"
           if [[ -f "$legacy" && ! -L "$legacy" ]]; then
             run mkdir -p -m 0700 "$backupDirectory"
-            run mv --backup=numbered -- "$legacy" "$backupDirectory/$name"
+            run mv -T --backup=numbered -- "$legacy" "$backupDirectory/$name"
           fi
         done
       '';

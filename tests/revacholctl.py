@@ -1,4 +1,4 @@
-"""Exercise command dispatch without building, updating or activating a system."""
+"""Confere os comandos enviados sem construir, atualizar ou ativar o sistema."""
 
 import json
 import os
@@ -10,6 +10,7 @@ import unittest
 
 
 SCRIPT = Path(sys.argv.pop(1)).resolve()
+BUILD_RESULT = "/nix/store/test-nixos-system-notebook"
 
 
 class ManagementCommands(unittest.TestCase):
@@ -29,6 +30,8 @@ class ManagementCommands(unittest.TestCase):
             "from pathlib import Path\n"
             "with open(os.environ['CALL_LOG'], 'a') as log:\n"
             "    log.write(json.dumps([Path(sys.argv[0]).name, sys.argv[1:], os.getcwd()]) + '\\n')\n"
+            "if sys.argv[1:2] == ['build'] and '--print-out-paths' in sys.argv and '--dry-run' not in sys.argv:\n"
+            f"    print({BUILD_RESULT!r})\n"
         )
         for command in ("nix", "sudo", "git"):
             executable = self.bin / command
@@ -69,28 +72,45 @@ class ManagementCommands(unittest.TestCase):
         result = self.run_command("fmt", "--fail-on-change")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls(), [[
-            "nix", ["fmt", "--", "--fail-on-change"], str(self.repo),
+            "nix", ["fmt", "--no-write-lock-file", "--", "--fail-on-change"], str(self.repo),
         ]])
 
     def test_build_keeps_result_outside_repository(self):
-        result = self.run_command("build", "--offline")
+        result = self.run_command("build", "--cores", "6", "--max-jobs", "1")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((self.state / "revachol").is_dir())
+        self.assertTrue((self.state / "revachol/notebook").is_dir())
         self.assertEqual(self.calls()[0][:2], ["nix", [
             "build", "--no-write-lock-file",
             f"path:{self.repo}#nixosConfigurations.notebook.config.system.build.toplevel",
-            "--out-link", str(self.state / "revachol/system"), "--offline",
+            "--out-link", str(self.state / "revachol/notebook/system"),
+            "--cores", "6", "--max-jobs", "1",
         ]])
 
-    def test_diff_builds_before_comparing(self):
-        result = self.run_command("diff")
+    def test_build_keeps_existing_file_at_result_path(self):
+        link_path = self.state / "revachol/notebook/system"
+        link_path.parent.mkdir(parents=True)
+        link_path.write_text("arquivo local")
+        result = self.run_command("build")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(link_path.read_text(), "arquivo local")
+        self.assertEqual(self.calls(), [])
+
+    def test_diff_uses_fresh_build_output_even_without_link(self):
+        result = self.run_command("diff", "--no-link")
         self.assertEqual(result.returncode, 0, result.stderr)
         calls = self.calls()
         self.assertEqual(calls[0][1][0], "build")
+        self.assertIn("--print-out-paths", calls[0][1])
         self.assertEqual(calls[1][:2], ["nix", [
             "store", "diff-closures", "/run/current-system",
-            str(self.state / "revachol/system"),
+            BUILD_RESULT,
         ]])
+        self.assertIn("notebook", result.stderr)
+
+    def test_diff_dry_run_does_not_compare_stale_build(self):
+        result = self.run_command("diff", "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([call[1][0] for call in self.calls()], ["build"])
 
     def test_activation_arguments_are_forwarded(self):
         for action in ("boot", "switch"):
@@ -98,7 +118,7 @@ class ManagementCommands(unittest.TestCase):
                 result = self.run_command(action, "--show-trace")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(self.calls()[-1][:2], ["sudo", [
-                    "nixos-rebuild", action, "--flake",
+                    "nixos-rebuild", action, "--no-write-lock-file", "--flake",
                     f"path:{self.repo}#notebook", "--show-trace",
                 ]])
 

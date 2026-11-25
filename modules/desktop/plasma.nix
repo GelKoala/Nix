@@ -4,6 +4,7 @@ let
 in
 {
   flake.modules = {
+    # Sistema — sessão Plasma e integração com os serviços do desktop.
     nixos.plasma =
       { pkgs, ... }:
       {
@@ -17,16 +18,21 @@ in
           xserver.enable = true;
           desktopManager.plasma6.enable = true;
         };
+        # Mantém os dois componentes acima sem instalar toda a suíte KDE PIM.
         programs.kde-pim.enable = false;
 
-        # Plasma otherwise starts Baloo alongside KWin, before the display
-        # variables are imported. Only order it; Niri must not start Plasma.
+        # Aguarda o ambiente gráfico do Plasma antes de iniciar o indexador.
+        # Apenas ordena a inicialização; não inicia o Plasma na sessão Niri.
         systemd.user.services.kde-baloo = {
           overrideStrategy = "asDropin";
           after = [ "plasma-core.target" ];
         };
 
-        # Share GNOME Keyring with Niri, including Chromium's Secret portal.
+        # Desativa a coleta de relatórios pendentes pelo DrKonqi para todos os
+        # usuários deste host. Os demais serviços de relatórios ficam preservados.
+        systemd.user.services.drkonqi-coredump-pickup.enable = false;
+
+        # Integração entre sessões — usa GNOME Keyring também no portal Secret.
         xdg.portal.config.kde = {
           default = [ "kde" ];
           "org.freedesktop.impl.portal.Settings" = [
@@ -37,6 +43,7 @@ in
         };
       };
 
+    # Usuário — aplicativos KDE e preferências do chaveiro.
     homeManager.plasma =
       { pkgs, ... }:
       {
@@ -45,13 +52,8 @@ in
           kdf
         ];
 
-        # Leave org.freedesktop.secrets to GNOME Keyring in both sessions.
+        # Deixa o serviço org.freedesktop.secrets com o GNOME Keyring nas sessões.
         qt.kde.settings.kwalletrc."org.freedesktop.secrets".apiEnabled = false;
-
-        systemd.user.services."drkonqi-coredump-pickup" = {
-          Unit.ConditionPathExists = "!/home";
-          Service.ExecStart = "/run/current-system/sw/bin/true";
-        };
       };
   };
 }

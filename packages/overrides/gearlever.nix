@@ -1,6 +1,10 @@
 final: prev: {
+  # Gear Lever 3.4.7: completa a extração de AppImages quando o 7zz falha
+  # e permite integrar imagens sem uma entrada .desktop utilizável.
+  # Rever quando o pacote fornecer o helper e tratar a ausência desses metadados.
   gearlever =
     let
+      # Offset do sistema de arquivos após o cabeçalho ELF, usado pelo unsquashfs.
       appimageOffset = final.writeTextFile {
         name = "gearlever-appimage-offset";
         destination = "/bin/get_appimage_offset";
@@ -28,6 +32,7 @@ final: prev: {
       };
     in
     prev.gearlever.overrideAttrs (oldAttrs: {
+      # Cria metadados mínimos apenas quando o extrator não encontrou uma entrada.
       postPatch = (oldAttrs.postPatch or "") + ''
         substituteInPlace src/providers/AppImageProvider.py \
           --replace-fail '        result = ExtractedAppImage()' \
@@ -44,7 +49,7 @@ final: prev: {
                 result = ExtractedAppImage()'
         python3 -c 'import ast; from pathlib import Path; ast.parse(Path("src/providers/AppImageProvider.py").read_text())'
       '';
-      # Needed by Gear Lever's unsquashfs fallback when 7zz misdetects the image.
+      # Disponibiliza o helper exigido pela extração alternativa com unsquashfs.
       makeWrapperArgs = (oldAttrs.makeWrapperArgs or [ ]) ++ [
         "--prefix"
         "PATH"

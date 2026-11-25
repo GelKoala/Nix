@@ -8,8 +8,14 @@ A sessão fica disponível no ReGreet; a preferência da máquina continua Niri.
 
 Edite `modules/desktop/_umbriel/config-v2.toml`. O conteúdo foi baseado na
 configuração original do pacote `0-unstable-2026-10-06`, com a sintaxe dos
-atalhos adaptada para o pacote `0-unstable-2026-11-03` do lock atual.
-Você pode personalizá-lo diretamente.
+atalhos adaptada posteriormente. Você pode personalizá-lo diretamente.
+Para consultar a versão escolhida pelo lock, sem depender de uma versão
+copiada nesta documentação:
+
+```sh
+nix eval --raw --no-write-lock-file \
+  path:.#nixosConfigurations.desktop.config.programs.umbriel.package.version
+```
 
 O arquivo anterior, `modules/desktop/_umbriel/config.toml`, permanece intacto
 para a geração antiga. As duas versões do Umbriel usam sintaxes incompatíveis;
@@ -33,9 +39,26 @@ fora da Nix store. O serviço também tem `restartIfChanged = false` e
 `stopIfChanged = false`, preservando a sessão em rebuilds normais, como no Niri.
 Atualizações do pacote passam a valer na próxima sessão.
 
-A configuração inicial do pacote contém atalhos para Kitty e Noctalia, mas
-deixa o autostart a seu critério. As integrações de tema, shell e monitor podem
-ser acrescentadas no TOML conforme sua preferência.
+## Painel e aplicativos dos atalhos
+
+O TOML deste repositório contém atalhos para Kitty e Noctalia. O atalho do
+Noctalia envia uma mensagem ao painel e depende de ele já estar rodando.
+Atualmente, `general.autostart` está comentado: entrar no Umbriel não inicia
+o Noctalia automaticamente.
+
+No desktop completo, o Noctalia está instalado pela composição com Niri.
+Uma máquina que importe apenas o módulo Umbriel não recebe o Noctalia por
+esse módulo. No Niri, quem inicia o painel é `spawn-at-startup` no KDL;
+o serviço systemd do Noctalia permanece desabilitado.
+
+Para experimentar o painel em uma sessão Umbriel, com o pacote instalado,
+execute `noctalia` em um terminal. Para iniciá-lo a cada login, configure
+`autostart = ["noctalia"]` na seção `[general]` do TOML e entre novamente na
+sessão. Essa escolha é independente da instalação do pacote.
+
+O atalho `Mod+Return` chama `kitty` diretamente; ele não acompanha uma troca
+do terminal padrão no inventário. As integrações de tema, painel e monitor
+podem ser acrescentadas no TOML conforme sua preferência.
 
 ## nixpkgs ou flake oficial
 
@@ -50,16 +73,23 @@ cache binário e a branch `cachix`; para usar esse cache, sua documentação ori
 a manter o nixpkgs próprio do flake, sem `inputs.nixpkgs.follows`.
 
 A configuração editável e a recarga são independentes da origem do pacote.
-A documentação atual pode usar uma sintaxe mais nova que a versão fixada;
-o [código fixado](https://github.com/noctalia-dev/umbriel/tree/e0da106317b10831e709618f52cc00bd7a9dc793)
-é a referência para essa versão.
+A documentação atual pode usar uma sintaxe mais nova que a versão fixada.
+Consulte a revisão do código escolhida pelo pacote com:
+
+```sh
+nix eval --raw --no-write-lock-file \
+  path:.#nixosConfigurations.desktop.config.programs.umbriel.package.src.rev
+```
+
+Use essa revisão no [repositório do Umbriel](https://github.com/noctalia-dev/umbriel)
+para consultar a referência correspondente ao seu lock.
 
 ## Aplicação e verificação
 
 A instalação e a alteração da integração NixOS exigem um rebuild:
 
 ```sh
-sudo nixos-rebuild switch --flake path:.#desktop
+sudo nixos-rebuild switch --no-write-lock-file --cores 6 --max-jobs 1 --flake path:.#desktop
 ```
 
 Depois, escolha Umbriel no ReGreet. Edições posteriores no TOML dispensam rebuild.
@@ -68,7 +98,8 @@ Os checks validam o TOML com o binário do pacote e avaliam a composição compl
 do desktop e uma base gráfica com Umbriel independente:
 
 ```sh
-nix build path:.#checks.x86_64-linux.umbriel-desktop \
+nix build --no-write-lock-file --cores 6 --max-jobs 1 \
+  path:.#checks.x86_64-linux.umbriel-desktop \
   path:.#checks.x86_64-linux.desktop-umbriel-minimal
 ```
 

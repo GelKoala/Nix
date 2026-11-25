@@ -1,0 +1,7 @@
+{
+  "cenario": "INTERNO-ULTRA",
+  "legenda": "Ultra, densidade Alta",
+  "frame_log_mode": "benchmark_nativo",
+  "status": "completa",
+  "note": "Ultra conforme informado; exportação Personalizado, texturas Alta, 2560×1080, FSR 4 Qualidade, RT/FG/VSync desativados."
+}

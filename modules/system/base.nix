@@ -17,12 +17,14 @@ in
         options.revachol.host = lib.mkOption { type = lib.types.attrs; };
 
         config = {
+          # Identidade e formatos regionais vêm do inventário do host.
           networking = {
             hostName = host.hostname;
           };
 
           time.timeZone = host.timezone;
           i18n = {
+            # Interface em inglês; datas, medidas e moeda seguem o locale do host.
             defaultLocale = "en_US.UTF-8";
             extraLocaleSettings = {
               LC_ADDRESS = host.locale;
@@ -60,6 +62,7 @@ in
         options.revachol.user = lib.mkOption { type = lib.types.attrs; };
 
         config = {
+          # Ferramentas básicas disponíveis mesmo fora da sessão gráfica.
           environment.systemPackages = with pkgs; [
             vim
             neovim
@@ -83,12 +86,14 @@ in
           };
 
           home-manager = {
+            # Sistema e usuário compartilham o mesmo conjunto de pacotes.
             useGlobalPkgs = true;
             useUserPackages = true;
             backupFileExtension = "backup";
             sharedModules = [ modules.homeManager.personalbase ];
             users.${user.username}.revachol = {
               inherit user;
+              # Caminho da cópia editável; módulos do usuário o usam fora da store.
               configDirectory = host.configDirectory;
             };
           };
@@ -101,7 +106,7 @@ in
       networking.firewall.enable = true;
       services.openssh = {
         enable = true;
-        # Each host must explicitly allow its management interface and supply keys.
+        # Cada host deve liberar sua interface de administração e fornecer chaves.
         openFirewall = false;
         settings = {
           PermitRootLogin = "no";

@@ -1,11 +1,12 @@
 {
   description = "revachol";
 
+  # Dependências do projeto; as revisões exatas ficam no flake.lock.
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-unstable";
     "import-tree".url = "github:vic/import-tree";
     nix-gaming.url = "github:fufexan/nix-gaming";
-    # Keep upstream's nixpkgs pin to match its tested kernel builds and cache.
+    # Preserva o nixpkgs do mantenedor para aproveitar seus kernels testados e cache.
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
@@ -41,6 +42,7 @@
     };
   };
 
+  # Descobre os módulos; cada host seleciona os recursos que entram no seu sistema.
   outputs =
     inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } (inputs."import-tree" ./modules);

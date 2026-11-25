@@ -16,21 +16,38 @@ após reinstalar o sistema; guarde também uma cópia separada dessa chave.
 O diretório da máquina usa modo `0700` e o arquivo da chave usa `0600`.
 
 O backup roda diariamente, com atraso aleatório de até 15 minutos, e recupera
-agendamentos perdidos. Preserva snapshots diários por 7 dias, semanais por
-4 semanas e mensais por 6 meses. Ao concluir, o Restic verifica a estrutura do
+agendamentos perdidos. Mantém snapshots dos últimos 7 dias, 4 semanas e 6 meses
+que contêm backups; essas regras se combinam e não equivalem a uma expiração
+fixa por idade. Ao concluir, o Restic verifica a estrutura do
 repositório. A montagem `/storage` é obrigatória: sua ausência impede o serviço
 de gravar no diretório vazio do disco do sistema.
 
-As fontes incluem o repositório NixOS, configurações e estado em `.config` e
-`.local/state`, chaveiros, SSH, configurações legadas de Git/Zsh, configurações
-conhecidas dos agentes, `Documents`, `Projects`, `/storage/Estudo` e
-`/storage/Projetos`. Caminhos opcionais ausentes são ignorados. Caches conhecidos,
-`node_modules`, `.direnv`, `.venv` e `__pycache__` são excluídos.
+## Origens essenciais e opcionais
+
+As origens essenciais são o repositório NixOS, `.config`, `.local/state`,
+`Documents`, `Projects` e os caminhos de `revachol.backup.extraPaths` no host
+(atualmente `/storage/Estudo` e `/storage/Projetos`). A lista usa a opção nativa
+`services.restic.backups.revachol.paths`. Se uma origem estiver ausente, o serviço
+falha com uma mensagem indicando o caminho, antes de iniciar o backup ou a retenção.
+Isso evita registrar como sucesso um backup que deixou de incluir uma pasta importante.
+
+Chaveiros, `.ssh`, configurações legadas de Git/Zsh e os arquivos de configuração
+dos agentes são opcionais: entram quando existem. A ausência desses caminhos não
+interrompe o serviço. Caches conhecidos, `node_modules`, `.direnv`, `.venv` e
+`__pycache__` são excluídos.
 
 Arquivos que o Home Manager gera como links para a Nix store são recriados pelo
 rebuild. O Restic preserva esses links; o repositório contém suas fontes.
 Bibliotecas de jogos e mídia ficam fora das fontes selecionadas. Para acrescentar
-outro dado, ajuste `revachol.backup.extraPaths` no host.
+outro dado essencial, ajuste `revachol.backup.extraPaths` no host. Alterar a lista
+pode mudar o agrupamento de snapshots usado pela retenção do Restic; snapshots
+antigos continuam sujeitos às regras de seus grupos, sem migração automática.
+
+O backup local e os originais em `/storage/Estudo` e `/storage/Projetos` estão no
+mesmo disco. Essa cópia permite recuperar versões anteriores, mas não protege
+essas pastas da falha física desse disco. Uma segunda cópia em outro dispositivo
+ou destino é uma etapa separada; a chave de recuperação também precisa de uma
+cópia independente.
 
 ## Executar e verificar
 
@@ -46,9 +63,35 @@ sudo restic-revachol check
 ```
 
 Esses comandos usam o wrapper com o repositório e a chave desta máquina.
-Verifique a primeira execução e restaure um arquivo de teste antes de depender
-do backup. Uma verificação completa dos dados pode ser feita com
-`sudo restic-revachol check --read-data`.
+O `check` normal verifica a estrutura; não lê integralmente os dados armazenados.
+Para verificar também esses dados, execute `sudo restic-revachol check --read-data`.
+Essa leitura pode demorar e não substitui o teste de restauração abaixo.
+
+Se o serviço indicar uma origem essencial ausente, confira a pasta e a montagem
+antes de executá-lo novamente. Se você mudou o local dos dados intencionalmente,
+atualize o caminho na configuração; não crie uma pasta vazia apenas para passar
+pela checagem.
+
+## Testar a restauração de um arquivo
+
+Escolha um snapshot e um arquivo não sensível que conste nele. O exemplo usa o
+README deste repositório. Substitua `ID_DO_SNAPSHOT` pelo ID escolhido:
+
+```sh
+sudo restic-revachol snapshots
+sudo restic-revachol ls ID_DO_SNAPSHOT /home/gelkola/.revachol/README.md
+restore_dir=$(mktemp -d /tmp/revachol-restauracao.XXXXXXXX)
+sudo restic-revachol restore ID_DO_SNAPSHOT \
+  --include '/home/gelkola/.revachol/README.md' \
+  --target "$restore_dir" --verify
+sudo ls -l "$restore_dir/home/gelkola/.revachol/README.md"
+```
+
+Confira o conteúdo do arquivo restaurado e a saída da verificação. O destino é
+um diretório novo, sem sobrescrever o original. O conteúdo pode diferir do README
+atual porque representa a versão salva no snapshot. Esse teste valida apenas o
+arquivo escolhido. Estes comandos são um procedimento documentado; não indicam
+que o teste já foi executado no repositório real.
 
 ## Restaurar arquivos
 
@@ -75,13 +118,14 @@ substituídos depois da conferência.
 4. Avalie e construa a configuração antes de ativar:
 
    ```sh
-   nix flake check path:.
-   nix build path:.#nixosConfigurations.desktop.config.system.build.toplevel
-   sudo nixos-rebuild boot --flake path:.#desktop
+   nix flake check --no-write-lock-file --cores 6 --max-jobs 1 path:.
+   nix build --no-write-lock-file --cores 6 --max-jobs 1 \
+     path:.#nixosConfigurations.desktop.config.system.build.toplevel
+   sudo nixos-rebuild boot --no-write-lock-file --cores 6 --max-jobs 1 --flake path:.#desktop
    ```
 
 5. Após reiniciar e testar o login, restaure documentos e dados dos aplicativos.
-   O primeiro login pelo ReGreet permite escolher Niri ou Plasma e grava a escolha.
+   O ReGreet permite escolher Niri, Umbriel ou Plasma e grava a escolha.
 
 Caso o wrapper ainda não esteja instalado, use o Restic diretamente com os
 caminhos de `repository` e `.keys/restic`, acessíveis ao root. O repositório local
@@ -114,13 +158,13 @@ está documentado em [NixOS/nixpkgs#587387](https://github.com/NixOS/nixpkgs/iss
 Após iniciar uma geração funcional, construa a configuração corrigida:
 
 ```sh
-revacholctl build --cores 0 --max-jobs auto
+revacholctl build --cores 6 --max-jobs 1
 ```
 
 Depois de revisar o resultado, prepare a geração para testar no próximo boot:
 
 ```sh
-revacholctl boot --cores 0 --max-jobs auto
+revacholctl boot --cores 6 --max-jobs 1
 ```
 
 Esse último comando altera a configuração de boot e deve ser executado

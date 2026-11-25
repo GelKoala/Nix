@@ -10,7 +10,7 @@ CouchDB, Pi-hole, Tailscale e backups dos serviços ainda serão configurados.
 Na raiz do repositório, execute como seu usuário normal:
 
 ```sh
-nix run --no-write-lock-file --cores 0 --max-jobs auto path:.#vm
+nix run --no-write-lock-file --cores 6 --max-jobs 1 path:.#vm
 ```
 
 O Nix constrói o necessário e inicia QEMU no terminal, com 2 vCPUs e 2 GiB de RAM.
@@ -31,7 +31,7 @@ duas instâncias usando o mesmo disco. É possível escolher outro disco:
 
 ```sh
 NIX_DISK_IMAGE=/caminho/absoluto/outro-disco.qcow2 \
-  nix run --no-write-lock-file --cores 0 --max-jobs auto path:.#vm
+  nix run --no-write-lock-file --cores 6 --max-jobs 1 path:.#vm
 ```
 
 Mantenha esses discos fora do repositório: uma flake `path:` pode copiá-los para
@@ -45,9 +45,9 @@ Edite os módulos no computador principal, construa e inicie novamente a VM.
 Não é preciso aplicar a configuração ao desktop:
 
 ```sh
-nix build --no-write-lock-file --cores 0 --max-jobs auto --out-link result-vm \
+nix build --no-write-lock-file --cores 6 --max-jobs 1 --out-link result-vm \
   path:.#nixosConfigurations.vm.config.system.build.vm
-nix run --no-write-lock-file --cores 0 --max-jobs auto path:.#vm
+nix run --no-write-lock-file --cores 6 --max-jobs 1 path:.#vm
 ```
 
 Desligue a instância anterior antes de iniciar a nova. O comando usa o sistema

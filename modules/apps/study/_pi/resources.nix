@@ -32,7 +32,7 @@ pkgs.runCommand "pi-learning-resources" { } ''
   substituteInPlace $out/extensions/md-log.ts \
     --replace-fail '@mariozechner/pi-coding-agent' '@earendil-works/pi-coding-agent'
 
-  # Keep the upstream transcript format; place study logs in Registro.
+  # Mantenha o formato de transcrição upstream e grave os estudos em Registro.
   substituteInPlace $out/extensions/md-log.ts \
     --replace-fail 'const resolved = path.isAbsolute(filepath) ? filepath : path.resolve(ctx.cwd, filepath);' \
     'const root = path.resolve(ctx.cwd, "Registro");

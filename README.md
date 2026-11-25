@@ -7,6 +7,38 @@ O desktop oferece Niri, Umbriel e Plasma Wayland, com login pelo greetd + ReGree
 O ReGreet permite escolher a sessão e memoriza a última escolha de cada usuário.
 A preferência NixOS da máquina permanece Niri.
 
+O [registro da refatoração](docs/refatoracao.md) reúne as mudanças, a validação
+e as sugestões para continuar o projeto.
+
+## Onde alterar as escolhas principais
+
+| Escolha | Onde editar | Alcance |
+| --- | --- | --- |
+| Paleta do desktop | [`modules/hosts/desktop.nix`](modules/hosts/desktop.nix), `revachol.appearance.theme` | Nome de um YAML em `desktop/appearance/_themes`, sem a extensão; fornece as cores às integrações do tema. |
+| Aplicativos padrão | [`modules/hosts/user.nix`](modules/hosts/user.nix), `apps` | Atalhos `default-*` e associações de arquivos; a instalação continua em `modules/apps/`. |
+| Cópia editável do repositório | [`modules/hosts/desktop.nix`](modules/hosts/desktop.nix), `configDirectory` | Caminho usado pelo `revacholctl`, Niri e Umbriel. |
+| Projeto de estudo do Pi | [`modules/hosts/desktop.nix`](modules/hosts/desktop.nix), `revachol.pi.directory` no Home Manager | Projeto, registros em `Registro/` e visuais em `viz/`. |
+| Relatórios do MangoHud | [`modules/hosts/desktop.nix`](modules/hosts/desktop.nix), `programs.mangohud.settings.output_folder` no Home Manager | Pasta criada a partir dessa mesma opção; Shift esquerdo + F2 inicia ou encerra a captura. |
+| Destino e fontes do backup | [`modules/hosts/desktop.nix`](modules/hosts/desktop.nix), `revachol.backup` | `directory`: destino; `mountPoint`: montagem necessária; `extraPaths`: dados adicionais. |
+| Wallpapers desta máquina | [`modules/hosts/_desktop/noctalia.toml`](modules/hosts/_desktop/noctalia.toml), `[wallpaper]` | Diretório de imagens e escolhas por monitor. |
+| Disco persistente da VM | Variável `NIX_DISK_IMAGE` ao [iniciar a VM](docs/homelab-vm.md) | Padrão: `${XDG_STATE_HOME:-$HOME/.local/state}/revachol/vm/server.qcow2`. |
+
+Trocar um caminho não move os dados existentes. No Pi, a ativação prepara o novo
+projeto; no backup, mudar o destino pode iniciar outro repositório. A configuração
+atual inclui `~/.local/state` no backup, abrangendo o disco padrão da VM, e não
+inclui `~/Relatorios/MangoHud`.
+
+A paleta central não muda fontes, cursor ou wallpapers. Há exceções atuais:
+Noctalia usa fundos pretos com `pure_black_dark`, e as integrações Stylix de
+Chromium, Firefox e Zen estão desativadas.
+
+Os arquivos de Niri e Umbriel permanecem editáveis fora da Nix Store por escolha:
+isso permite ajustar as sessões sem rebuild. As integrações geradas pelo Nix,
+como a paleta, continuam exigindo rebuild. O Git versiona os arquivos editáveis;
+voltar uma geração NixOS não restaura o conteúdo deles.
+
+## Sessões e kernel
+
 A sessão Umbriel usa o pacote original do nixpkgs e sua configuração inicial
 padrão, editável sem rebuild. Consulte [como configurar o Umbriel](docs/umbriel.md).
 Depois de aplicar a configuração, escolha **Umbriel** no ReGreet.
@@ -26,14 +58,14 @@ Na primeira construção, enquanto o daemon ainda não conhece esse cache, execu
 na raiz do repositório:
 
 ```sh
-sudo nix build --no-write-lock-file --no-link --cores 0 --max-jobs auto \
+sudo nix build --no-write-lock-file --no-link --cores 6 --max-jobs 1 \
   --option extra-substituters https://cache.lantian.pub/lantian \
   --option extra-trusted-public-keys 'lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=' \
   path:.#nixosConfigurations.desktop.config.system.build.toplevel
 ```
 
 Esse comando autoriza o cache assinado somente para a construção. Após ela
-terminar, `revacholctl boot --cores 0 --max-jobs auto` registra as duas opções
+terminar, `revacholctl boot --cores 6 --max-jobs 1` registra as duas opções
 para o próximo boot. O kernel em execução só muda após reiniciar. Depois de
 iniciar a nova geração, o daemon usará o cache declarado no desktop.
 
@@ -258,11 +290,28 @@ Sidemark em `apps/study/apps.nix` e a do MangoHud em `apps/gaming.nix`, em bloco
 identificados junto da configuração de cada recurso. Atalhos, inicialização e
 regras de janelas ficam com o compositor.
 
+No Noctalia, `programs.noctalia.customPalettes` gera o arquivo da paleta a partir
+das cores do Stylix. O mapeamento está em `desktop/appearance/noctalia.nix`, em
+bloco separado das preferências do painel. A integração automática do Stylix
+permanece desativada porque usaria outras cores, fonte e preferências; a seleção
+central do tema continua controlando a paleta declarada aqui.
+
 Os aplicativos pessoais desse conjunto são instalados pelo Home Manager, incluindo
 Discord, Geeqie, Kate, os launchers de jogos e ferramentas como ProtonUp-Qt. Drivers,
-integração do Steam, GameMode e ajustes de kernel permanecem no NixOS. O suporte a AppImages permanece no NixOS. Os helpers de
-Xfce/Exo, a substituição de `mimeapps.list` e os ajustes de JamesDSP e Vesktop foram
-preservados para uma revisão funcional separada.
+integração do Steam, GameMode, suporte a AppImages e ajustes de kernel permanecem
+no NixOS.
+
+Os helpers de terminal Xfce/Exo foram removidos: eram usados na época do Thunar,
+e Thunar, Exo e `xfce4-settings` não estão na composição atual do desktop.
+Os comandos `default-*`, os aliases `niri-*` e as associações MIME continuam
+usando os aplicativos escolhidos em `hosts/user.nix`.
+
+O Home Manager continua gerenciando `mimeapps.list` com substituição de um arquivo
+local existente na ativação. O autostart do JamesDSP usa o executável do pacote
+instalado com `--tray`. O wrapper do Vesktop mantém o argumento do microfone,
+pois o módulo Home Manager fixado no lock não oferece `commandLineArgs`;
+ele não fixa uma versão própria do aplicativo.
+
 Niri e Plasma compartilham o GNOME Keyring. O greetd usa a pilha PAM de login
 para desbloqueá-lo.
 
@@ -292,10 +341,10 @@ Algumas adaptações continuam com uma finalidade específica:
 | --- | --- |
 | JamesDSP | Autostart aponta para o executável da versão instalada |
 | Vesktop | A opção de volume do WebRTC exige argumento de execução sem equivalente no módulo HM fixado |
-| Helpers Xfce/Exo | Compatibilidade antiga; o consumidor atual ainda precisa ser confirmado antes de remover |
+| Associações MIME | `mimeapps.list` declarativo mantém os padrões escolhidos no inventário; `force` permite substituir uma cópia local |
 | Plasma: Baloo e DrKonqi | Ajustes de inicialização existentes; desativar outro serviço não reproduz o mesmo efeito |
 | Pi | Projeto, recursos e sessão tmux locais diferem da configuração global oferecida pelo módulo HM |
-| Backup | Filtragem de diretórios existentes, proteção da montagem e preparação da chave |
+| Backup | Verificação das origens essenciais, proteção da montagem e preparação da chave |
 | Migração XDG | Copia históricos e guarda arquivos legados com backups numerados |
 | Overrides de pacotes | Correções específicas ainda presentes nas receitas fixadas; exigem revisão ao atualizar |
 
@@ -323,8 +372,16 @@ ativar a geração.
 
 Na ativação, arquivos regulares antigos `~/.gitconfig` e `~/.zshrc` são movidos para
 `~/.local/state/revachol/legacy/`, com backups numerados em caso de repetição.
-Links existentes são preservados. Os demais diretórios legados, como `~/.npm`,
+Links existentes são preservados, inclusive quando o destino de um link de
+histórico está indisponível. Os demais diretórios legados, como `~/.npm`,
 continuam disponíveis para uma revisão individual.
+
+O Pi aplica as preferências declaradas em `modules/apps/study/pi.nix` à pasta
+`.pi` do projeto. Se substituir um `settings.json` alterado, guarda o anterior
+como `settings.json.backup` e numera versões anteriores. Links substituídos
+também ficam como `.backup`. Se um recurso como `.pi/skills` estiver ocupado por
+um diretório local, a preparação do projeto para com uma mensagem indicando
+o caminho.
 
 Configurações declarativas ficam no repositório; dados mutáveis dos apps e
 credenciais permanecem fora da Nix store. Diretórios de estudo e backup
@@ -336,17 +393,22 @@ Depois de ativar esta configuração, `revacholctl` funciona de qualquer pasta:
 
 ```sh
 revacholctl fmt
-revacholctl check
-revacholctl build
-revacholctl diff
-revacholctl boot
-revacholctl switch
+revacholctl check --cores 6 --max-jobs 1
+revacholctl build --cores 6 --max-jobs 1
+revacholctl diff --cores 6 --max-jobs 1
 revacholctl update nixpkgs home-manager stylix
 revacholctl status
 ```
 
-`build` e `diff` guardam o resultado em `~/.local/state/revachol/system`.
-`boot` prepara a geração para a próxima inicialização; `switch` aplica agora.
+`build` e `diff` guardam o resultado em `~/.local/state/revachol/<host>/system`
+por padrão, com um link por máquina. O caminho usa `XDG_STATE_HOME` quando
+definido. `diff` mostra a diferença entre o sistema local em execução e o
+resultado recém-construído para o host selecionado.
+Os argumentos `--cores 6 --max-jobs 1` solicitam seis núcleos por compilação
+e um job local por vez para aquele comando.
+
+`revacholctl boot` prepara a geração para a próxima inicialização.
+`revacholctl switch` aplica a configuração imediatamente.
 Para a primeira troca de gerenciador de login, prefira `boot` e reinicie quando
 puder testar o login. A sessão gráfica atual permanece em uso até então.
 
@@ -356,9 +418,49 @@ host. Os aliases `update`, `nix-rebuild` e `revachol` continuam disponíveis.
 `sleep` volta a ser o comando normal do shell; o desligamento agendado usa
 `desligar-em-2h`.
 
-Os inputs continuam fixados pelo mesmo `flake.lock`. Atualize-os em uma mudança
-separada da reorganização dos módulos. A manutenção faz GC semanal com retenção
-de gerações de 30 dias e otimização semanal da store.
+O comando `update` grava alterações em `flake.lock`. Avaliação, formatação,
+build e ativação usam `--no-write-lock-file`. Atualize os inputs em uma mudança
+separada da reorganização dos módulos.
+
+## Manutenção e espaço da Store
+
+`modules/system/nix.nix` agenda coleta e otimização semanais. Os timers nativos
+são persistentes: se o computador estiver desligado no horário, recuperam a
+execução perdida ao serem ativados. A otimização compartilha arquivos idênticos
+por hard links; a coleta remove caminhos que nenhuma raiz protege.
+
+O desktop escolhe sua retenção em `modules/hosts/desktop.nix`: antes da coleta,
+o Nix mantém as dez gerações mais recentes até a geração selecionada no perfil
+do sistema. Se você fizer rollback, as gerações posteriores à selecionada também
+são preservadas; nesse caso, podem restar mais de dez. A limpeza é semanal, não
+acontece a cada rebuild. A nova política só vale depois de ativar a configuração.
+
+Essa política substitui a exclusão por idade no desktop e atua apenas em
+`/nix/var/nix/profiles/system`. Não apaga gerações de outros perfis do usuário.
+A base das outras máquinas, incluindo a VM, continua usando 30 dias.
+O `configurationLimit = 10` do systemd-boot limita apenas as entradas do menu;
+ele não faz essa limpeza do perfil nem da Store.
+
+Links de resultados de builds também protegem seus sistemas e dependências,
+mesmo quando estão em `/tmp`. Use `--no-link` em builds descartáveis; quando
+precisar conservar um resultado para aplicação, `revacholctl build` e `diff`
+reutilizam `~/.local/state/revachol/<host>/system`. Um link no caminho antigo
+`~/.local/state/revachol/system` continua valendo como raiz. Remover um link só
+permite que uma coleta posterior remova os caminhos sem outras raízes.
+
+Para conferir a manutenção, sem executar limpeza:
+
+```sh
+systemctl list-timers nix-gc.timer nix-optimise.timer
+journalctl -u nix-gc.service -u nix-optimise.service -n 40
+sudo nix-env --profile /nix/var/nix/profiles/system --list-generations
+nix-store --gc --print-roots
+df -h /nix
+```
+
+`nix-collect-garbage` sem `-d` ou `--delete-older-than` coleta caminhos sem raízes
+sem excluir gerações. Já remover gerações reduz as opções de rollback. O espaço
+liberado não equivale à soma dos tamanhos dos sistemas: eles compartilham pacotes.
 
 ## Atualizações e correções de pacotes
 
@@ -384,27 +486,48 @@ A base gráfica habilita o chaveiro e a integração do Plasma evita que o KWall
 assuma a mesma interface Secret Service. Essa configuração não migra nem apaga
 dados de perfis ou de chaveiros existentes.
 
-Correções locais ficam em `packages/overrides/`, limitadas à versão do pacote
-afetada. Elas não devem depender de uma lista de commits do Nixpkgs: uma atualização
-do repositório inteiro não pode desativar uma correção ainda necessária. Remova
-exceções quando o Nixpkgs incorporar a solução; ao mudar a versão de um pacote
-corrigido, revise seu override e mantenha os testes do pacote ativos. Se um patch
-já tiver sido incorporado sem mudança de versão, a aplicação do patch deve falhar
-cedo para sinalizar a revisão, antes de compilar o pacote.
+Correções locais ficam em `packages/overrides/`. Todos os cinco overrides usam
+a versão e a fonte do pacote no nixpkgs fixado pelo lock; não são versões
+independentes dos aplicativos. Os comentários indicam a versão investigada,
+o problema tratado e quando revisar a correção.
+
+| Arquivo | Correção local e condição para retirada |
+| --- | --- |
+| `dwarfs.nix` | Encerramento da thread no caminho de erro da extração; revisar com uma correção upstream e os testes que falhavam |
+| `gearlever.nix` | Helper de offset e metadados alternativos para AppImages; retirar quando a receita e o extrator cobrirem ambos |
+| `github-desktop.nix` | URLs de protocolo no Linux e templates do Git integrado; revisar as duas partes independentemente |
+| `liborbispkg.nix` | Leitura completa de setores comprimidos; retirar quando o código upstream garantir o preenchimento do setor |
+| `qimgv.nix` | Identificador Qt sem a extensão `.desktop`; retirar quando a fonte trouxer essa correção |
+
+Somente o DwarFS possui uma condição explícita de versão e arquitetura:
+`0.15.8` em `x86_64-linux`. Nas outras receitas, a correção continua sendo
+aplicada após atualizar o lock e precisa ser revisada. Não condicione uma
+correção a commits sem relação com o pacote afetado. Ao atualizar qualquer um
+desses pacotes, confira novamente a fonte e a receita antes de retirar o override.
+
+As substituições literais usam `--replace-fail`: se o trecho esperado mudar ou
+desaparecer, o build para e solicita revisão. Patches também podem falhar quando
+o código mudar; isso não prova sozinho que o problema foi resolvido. O qimgv
+antes usava `--replace`, que apenas avisava quando não encontrava o trecho.
+
+No DwarFS, `ctest --parallel 1` serializa apenas os testes do pacote. A compilação
+e os demais builds seguem as opções de recursos do Nix. Os testes existentes
+continuam habilitados; este lote não migra sua execução para outro hook.
 
 Valide uma atualização em etapas, usando sempre o mesmo lock e o mesmo host:
 
 ```sh
 revacholctl update nixpkgs home-manager stylix
-nix flake check --no-build --no-write-lock-file path:.
-nix build --dry-run --no-write-lock-file path:.#nixosConfigurations.desktop.config.system.build.toplevel
-revacholctl build --cores 0 --max-jobs auto
-revacholctl diff --cores 0 --max-jobs auto
+nix flake check --no-build --no-write-lock-file --cores 6 --max-jobs 1 path:.
+nix build --dry-run --no-write-lock-file --cores 6 --max-jobs 1 \
+  path:.#nixosConfigurations.desktop.config.system.build.toplevel
+revacholctl build --cores 6 --max-jobs 1
+revacholctl diff --cores 6 --max-jobs 1
 ```
 
 O `--dry-run` mostra o trabalho previsto sem construir; `check --no-build` valida
 a avaliação, mas nenhum deles substitui o build. `build` mantém o resultado em
-`~/.local/state/revachol/system`, evitando perder uma construção concluída numa
+`~/.local/state/revachol/<host>/system`, evitando perder uma construção concluída numa
 coleta de lixo. Antes de ativar, confirme que o lock e a configuração ainda são
 os mesmos que foram construídos. `switch` aplica as alterações ao sistema.
 
@@ -414,10 +537,9 @@ Arquivos novos precisam estar conhecidos pelo Git para entrar numa flake
 baseada em Git. Durante uma edição ainda não adicionada, use `path:.`:
 
 ```sh
-nix fmt
-nix flake check path:.
-nix build path:.#nixosConfigurations.desktop.config.system.build.toplevel
-sudo nixos-rebuild boot --flake path:.#desktop
+nix flake check --no-write-lock-file --cores 6 --max-jobs 1 path:.
+nix build --no-write-lock-file --cores 6 --max-jobs 1 \
+  path:.#nixosConfigurations.desktop.config.system.build.toplevel
 ```
 
 `nix flake check` e `revacholctl check` avaliam o desktop, a base mínima, a base de
@@ -427,8 +549,9 @@ overlays pessoais, ferramentas pessoais, sessões gráficas, jogos ou Podman. O
 check do servidor também impede abertura automática das portas de administração
 e autenticação SSH por senha ou como root.
 
-Os checks validam o KDL do Niri e o TOML do Umbriel, a migração de preferências e
-históricos em dados de teste e os comandos do `revacholctl`. O build do sistema
+Os checks validam o KDL do Niri, o TOML do Umbriel, a migração de preferências e
+históricos, a proteção das configurações do Pi e os comandos do `revacholctl`.
+Os testes de arquivos usam dados temporários. O build do sistema
 inclui ShellCheck no comando gerado pelo Nix. As composições de base usam
 `boot.isContainer` apenas para avaliar sem inventar discos ou bootloader; não são
 testes de inicialização de VM. Use `revacholctl check --no-build` quando quiser
