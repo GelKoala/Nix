@@ -79,7 +79,13 @@ in
           wine
           mission-center
           htop
+          evtest
+          jstest-gtk
+          antimicrox
+          usbutils
           liborbispkg-pkgtool
+          lutris
+          (bottles.override { removeWarningPopup = true; })
         ];
 
         # MangoHud: aparência e informações exibidas no painel.
