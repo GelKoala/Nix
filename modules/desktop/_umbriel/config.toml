@@ -5,7 +5,8 @@
 
 # ==============================================================================
 # Includes
-
+[include]
+files = ["/run/current-system/sw/share/umbriel/effects/cursor/glow/effect.toml"]
 # Arquivos ao lado do link em ~/.config/umbriel, fornecidos pelo Home Manager.
 [include.optional]
 files = ["host.toml", "stylix.toml"]
@@ -46,8 +47,31 @@ autostart = ["noctalia"]
 # Appearance
 # Blur uses a smaller radius than the built-in default.
 # https://docs.noctalia.dev/umbriel/appearance/
+[appearance]
+border_width = 0
+corner_radius = 0
+
 [appearance.blur]
 radius = 3
+
+[appearance.title_bar]
+mode = "negotiated"
+height = 25
+button_size = 15
+button_glyph = "always"
+button_padding = 7
+button_corner_radius = 1
+button_background = false
+
+[colors.title_bar]
+background = "#000000"
+background_unfocused = "#000000"
+close_glyph = "#FFFFFF"
+close_glyph_hover = "#FFFFFF"
+maximize_glyph = "#FFFFFF"
+maximize_glyph_hover = "#FFFFFF"
+minimize_glyph = "#FFFFFF"
+minimize_glyph_hover = "#FFFFFF"
 
 # Choose the background color shown if the lock screen takes too long to appear.
 # [colors]
@@ -75,7 +99,8 @@ radius = 3
 # "Mod+Ctrl+E" = "effect-border-toggle"
 # "Mod+Alt+E" = "effect-border-reset"
 
-# [effects]
+[effects]
+# cursor = "glow"
 # border = "pulse"
 
 # ==============================================================================
@@ -128,6 +153,8 @@ sensitivity = 0.0
 
 # Noctalia. Super+Alt substitui o modificador Mod5 dos atalhos do Niri.
 "Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
+"Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 "Mod+Alt+KP_4" = { action = "spawn noctalia msg media previous", repeat = false }
 "Mod+Alt+KP_5" = { action = "spawn noctalia msg media toggle", repeat = false }
@@ -195,6 +222,10 @@ sensitivity = 0.0
 "Mod+7" = "workspace-switch 7"
 "Mod+8" = "workspace-switch 8"
 "Mod+9" = "workspace-switch 9"
+"Mod+Ctrl+1" = { action = "workspace-set-layout scrolling", repeat = false }
+"Mod+Ctrl+2" = { action = "workspace-set-layout stacking", repeat = false }
+"Mod+Ctrl+3" = { action = "workspace-set-layout master", repeat = false }
+"Mod+Ctrl+4" = { action = "workspace-set-layout dwindle", repeat = false }
 "Mod+Shift+1" = "column-move-to-workspace 1"
 "Mod+Shift+2" = "column-move-to-workspace 2"
 "Mod+Shift+3" = "column-move-to-workspace 3"
@@ -221,6 +252,8 @@ sensitivity = 0.0
 # their most recently focused row when focus leaves and later returns.
 # https://docs.noctalia.dev/umbriel/layout/
 [layout]
+gap = 0
+mode = "scrolling"
 extent_presets = [0.333, 0.5, 0.667]
 
 [layout.scrolling]
@@ -236,7 +269,7 @@ default_extent_fraction = 0.5
 # new_tab_position = "after_active"
 # middle_click_closes = true
 #
-# [appearance.tab_bar]
+[appearance.tab_bar]
 # style = "titles"         # "indicator" draws thin slots without titles
 # height = 24
 # font = "sans 10"
@@ -250,9 +283,10 @@ default_extent_fraction = 0.5
 # Rules combine in order, with later values overriding earlier ones.
 # https://docs.noctalia.dev/umbriel/window-rules/
 
-# Blur windows using the non-optimized path so translucent windows include
-# overlapping windows behind them.
+# Match Niri's focus cue with slight translucency and blur behind unfocused windows.
 [[window_rule]]
+match.is_focused = false
+opacity = 0.95
 blur = true
 blur_optimized = false
 

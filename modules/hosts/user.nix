@@ -11,34 +11,16 @@
     };
 
     # Aplicativos padrão para os atalhos e as associações de arquivos.
-    # package: nome no nixpkgs; desktop: entrada .desktop fornecida pelo aplicativo.
-    # A instalação e as preferências de cada app continuam em modules/apps.
+    # Use o identificador da entrada .desktop instalada pelo aplicativo.
+    # A instalação e as preferências de cada app ficam em modules/apps.
     apps = {
-      browser = {
-        package = "vivaldi";
-        desktop = "vivaldi-stable.desktop";
-      };
-      fileManager = {
-        package = "dolphin";
-        desktop = "org.kde.dolphin.desktop";
-      };
-      pdf = {
-        package = "vivaldi";
-        desktop = "vivaldi-stable.desktop";
-      };
-      imageViewer = {
-        package = "qimgv";
-        desktop = "qimgv.desktop";
-      };
-      musicPlayer = {
-        package = "pear-desktop";
-        # O pacote ainda fornece a entrada com o identificador do YouTube Music.
-        desktop = "com.github.th-ch.youtube-music.desktop";
-      };
-      terminal = {
-        package = "kitty";
-        desktop = "kitty.desktop";
-      };
+      browser = "vivaldi-stable.desktop";
+      fileManager = "org.kde.dolphin.desktop";
+      pdf = "vivaldi-stable.desktop";
+      imageViewer = "qimgv.desktop";
+      # O Pear Desktop fornece a entrada com o identificador do YouTube Music.
+      musicPlayer = "com.github.th-ch.youtube-music.desktop";
+      terminal = "kitty.desktop";
     };
   };
 }

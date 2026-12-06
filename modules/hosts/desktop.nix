@@ -78,10 +78,6 @@ in
         revachol = {
           inherit host user;
 
-          # Paleta compartilhada pelo sistema e pelas integrações do desktop.
-          # Escolha o nome de um YAML em desktop/appearance/_themes, sem a extensão.
-          appearance.theme = "min-dark";
-
           # Backup: destino, montagem necessária e dados adicionais protegidos.
           # Alterar o destino não move o repositório nem sua chave de recuperação.
           backup = {

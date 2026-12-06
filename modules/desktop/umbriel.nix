@@ -27,6 +27,15 @@ in
         inherit (config.stylix) cursor fonts;
         colors = config.lib.stylix.colors.withHashtag;
         desktopFont = "${fonts.sansSerif.name} ${toString fonts.sizes.desktop}";
+        # Papéis que compartilham uma cor no Umbriel usam a mesma cor Base16.
+        background = colors.base00;
+        surface = colors.base01;
+        raisedSurface = colors.base03;
+        mutedText = colors.base04;
+        text = colors.base05;
+        danger = colors.base08;
+        warning = colors.base0A;
+        accent = colors.base0D;
       in
       {
         xdg.configFile = {
@@ -45,24 +54,51 @@ in
             font = "${desktopFont}"
 
             [colors]
-            accent_primary = "${colors.base0D}"
-            background = "${colors.base00}"
-            backdrop = "${colors.base00}"
-            text_primary = "${colors.base05}"
-            insert_hint = "${colors.base0D}80"
-            shadow = "${colors.base00}70"
+            accent_primary = "${accent}"
+            accent_secondary = "${warning}"
+            background = "${background}"
+            backdrop = "${background}"
+            text_primary = "${text}"
+            text_muted = "${mutedText}"
+            warning = "${warning}"
+            error = "${danger}"
+            insert_hint = "${accent}80"
+            shadow = "${background}70"
 
             [colors.border]
-            focused = "${colors.base0D}"
-            unfocused = "${colors.base03}"
+            focused = "${accent}"
+            unfocused = "${raisedSurface}"
+            outer = "${surface}"
 
             [colors.tab_bar]
-            active = "${colors.base0D}"
-            active_unfocused = "${colors.base03}"
-            urgent = "${colors.base08}"
+            background = "${surface}"
+            text = "${mutedText}"
+            active = "${accent}"
+            active_text = "${background}"
+            active_unfocused = "${raisedSurface}"
+            active_unfocused_text = "${text}"
+            urgent = "${danger}"
+            urgent_text = "${background}"
+
+            [colors.title_bar]
+            background = "${raisedSurface}"
+            background_unfocused = "${surface}"
+            text = "${text}"
+            text_unfocused = "${mutedText}"
+            close = "${danger}"
+            close_glyph = "${background}"
+            close_glyph_hover = "${background}"
+            maximize = "${accent}"
+            maximize_glyph = "${background}"
+            maximize_glyph_hover = "${background}"
+            minimize = "${warning}"
+            minimize_glyph = "${background}"
+            minimize_glyph_hover = "${background}"
 
             [colors.overview]
-            background_tint = "${colors.base00}30"
+            background_tint = "${background}30"
+            workspace_background = "${background}44"
+            badge = "${accent}"
           '';
         };
       };

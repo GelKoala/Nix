@@ -24,8 +24,8 @@
         options.revachol.appearance = {
           theme = lib.mkOption {
             type = lib.types.enum themes;
-            default = "min-dark";
-            description = "Paleta Base16 compartilhada; escolha no host pelo nome do YAML em appearance/_themes, sem a extensão.";
+            default = "darkthrone";
+            description = "Paleta Base16 compartilhada, pelo nome do YAML em appearance/_themes, sem a extensão. Cada host pode sobrescrever o padrão.";
           };
         };
 

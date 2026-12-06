@@ -6,7 +6,7 @@ vrr = "always"
 [output.HDMI-A-1]
 mode = "1920x1080@144.000"
 scale = 1.0
-vrr "always"
+vrr = "always"
 
 [input.tablet]
 map_to_output = "DP-1"

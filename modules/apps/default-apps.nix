@@ -15,9 +15,9 @@
       # Abre a entrada instalada do aplicativo, com seus argumentos e integrações.
       # Os argumentos recebidos aqui são arquivos/URLs, não opções da CLI do app.
       launcher =
-        name: app:
+        name: desktopId:
         pkgs.writeShellScriptBin name ''
-          exec ${pkgs.gtk3}/bin/gtk-launch ${lib.escapeShellArg app.desktop} "$@"
+          exec ${pkgs.gtk3}/bin/gtk-launch ${lib.escapeShellArg desktopId} "$@"
         '';
     in
     {
@@ -47,20 +47,20 @@
           enable = true;
           defaultApplications = {
             # Navegação e documentos.
-            "application/xhtml+xml" = apps.browser.desktop;
-            "text/html" = apps.browser.desktop;
-            "x-scheme-handler/http" = apps.browser.desktop;
-            "x-scheme-handler/https" = apps.browser.desktop;
-            "application/pdf" = apps.pdf.desktop;
+            "application/xhtml+xml" = apps.browser;
+            "text/html" = apps.browser;
+            "x-scheme-handler/http" = apps.browser;
+            "x-scheme-handler/https" = apps.browser;
+            "application/pdf" = apps.pdf;
 
             # Imagens.
-            "image/png" = apps.imageViewer.desktop;
-            "image/jpeg" = apps.imageViewer.desktop;
-            "image/webp" = apps.imageViewer.desktop;
-            "image/gif" = apps.imageViewer.desktop;
+            "image/png" = apps.imageViewer;
+            "image/jpeg" = apps.imageViewer;
+            "image/webp" = apps.imageViewer;
+            "image/gif" = apps.imageViewer;
 
             # Pastas e arquivos compactados.
-            "inode/directory" = apps.fileManager.desktop;
+            "inode/directory" = apps.fileManager;
             "application/zip" = archiveManager;
             "application/x-zip-compressed" = archiveManager;
             "application/x-7z-compressed" = archiveManager;

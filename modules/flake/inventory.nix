@@ -4,19 +4,6 @@ let
 
   # Formato dos dados compartilhados. Os valores ficam em hosts/user.nix
   # e hosts/<máquina>.nix; estes tipos detectam campos ausentes ou inválidos.
-  appType = types.submodule {
-    options = {
-      package = mkOption {
-        type = types.str;
-        description = "Nome do atributo do pacote no nixpkgs; esta escolha não instala o aplicativo.";
-      };
-      desktop = mkOption {
-        type = types.str;
-        description = "Identificador da entrada .desktop instalada, usado pelos atalhos e associações de arquivos.";
-      };
-    };
-  };
-
   hostType = types.submodule {
     options = {
       flakeName = mkOption {
@@ -58,8 +45,8 @@ let
           description = "Diretório pessoal compartilhado pelo NixOS e pelo Home Manager; não migra dados existentes.";
         };
         apps = mkOption {
-          type = types.attrsOf appType;
-          description = "Aplicativos preferidos; sua instalação e preferências ficam em modules/apps.";
+          type = types.attrsOf types.str;
+          description = "Identificadores .desktop dos aplicativos preferidos para atalhos e associações de arquivos.";
         };
         git.name = mkOption { type = types.str; };
         git.email = mkOption { type = types.str; };
