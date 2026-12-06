@@ -1,0 +1,12 @@
+[output.DP-1]
+mode = "2560x1080@74.991"
+scale = 1.0
+vrr = "always"
+
+[output.HDMI-A-1]
+mode = "1920x1080@144.000"
+scale = 1.0
+vrr "always"
+
+[input.tablet]
+map_to_output = "DP-1"

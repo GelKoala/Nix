@@ -12,6 +12,9 @@ in
       programs.niri.enable = true;
       home-manager.sharedModules = [ homeModule ];
 
+      # Evita o travamento do Nautilus ao exibir o seletor de arquivos.
+      xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" = "gtk";
+
       # O módulo nativo preserva o PATH importado por niri-session e já evita
       # reinícios no rebuild. Também preservamos a sessão durante a parada.
       systemd.user.services.niri.stopIfChanged = false;

@@ -3,7 +3,7 @@
   flake.modules.nixos.boot-uefi = {
     boot = {
       loader = {
-        timeout = 2;
+        timeout = null;
         systemd-boot = {
           enable = true;
           configurationLimit = 10;

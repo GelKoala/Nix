@@ -39,8 +39,8 @@ voltar uma geração NixOS não restaura o conteúdo deles.
 
 ## Sessões e kernel
 
-A sessão Umbriel usa o pacote original do nixpkgs e sua configuração inicial
-padrão, editável sem rebuild. Consulte [como configurar o Umbriel](docs/umbriel.md).
+A sessão Umbriel usa o pacote do nixpkgs, com atalhos inspirados no Niri e a
+mesma integração com Noctalia e Stylix. Consulte [como configurar o Umbriel](docs/umbriel.md).
 Depois de aplicar a configuração, escolha **Umbriel** no ReGreet.
 
 O desktop usa o CachyOS como kernel padrão. A especialização `cachyos-lts`
@@ -93,7 +93,7 @@ modules/
 │   ├── noctalia.nix           # shell e utilitários usados pelo Niri
 │   ├── plasma.nix             # sessão Plasma
 │   ├── _niri/                 # KDL editável: layout, atalhos e regras de janelas
-│   ├── _umbriel/              # TOMLs editáveis para as gerações antiga e atual
+│   ├── _umbriel/              # configuração editável e backup da sintaxe antiga
 │   └── appearance/            # tema global e integrações das sessões
 │       ├── theme.nix          # Stylix, fontes e cursor
 │       ├── niri.nix           # cores do compositor
@@ -258,7 +258,7 @@ selecionados explicitamente nas etapas seguintes.
 | Login | `modules/desktop/login.nix`, módulo `regreet` |
 | Funcionamento do Niri | `modules/desktop/niri.nix`, módulo `niri`; importa Noctalia porque o KDL o utiliza |
 | Painel e utilitários do Noctalia | `modules/desktop/noctalia.nix`, módulo `noctalia` |
-| Sessão Umbriel e configuração editável | `modules/desktop/umbriel.nix` e `modules/desktop/_umbriel/config-v2.toml` |
+| Sessão Umbriel e configuração editável | `modules/desktop/umbriel.nix` e `modules/desktop/_umbriel/config.toml` |
 | Plasma e integração do cofre de senhas | `modules/desktop/plasma.nix` |
 | Tema, fontes e cursor | `modules/desktop/appearance/theme.nix`, módulo `appearance` |
 | Integrações visuais das sessões | `modules/desktop/appearance/` |

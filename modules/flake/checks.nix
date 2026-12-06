@@ -123,8 +123,16 @@ in
           '';
       umbrielCheck =
         name: configuration:
+        let
+          files = (home configuration).xdg.configFile;
+        in
         pkgs.runCommand name { nativeBuildInputs = [ configuration.programs.umbriel.package ]; } ''
-          umbriel config validate -c ${../desktop/_umbriel/config-v2.toml}
+          ln -s ${../desktop/_umbriel/config.toml} config.toml
+          ln -s ${files."umbriel/stylix.toml".source} stylix.toml
+          ${lib.optionalString (files ? "umbriel/host.toml") ''
+            ln -s ${files."umbriel/host.toml".source} host.toml
+          ''}
+          umbriel config validate -c config.toml
           touch "$out"
         '';
     in
@@ -204,9 +212,9 @@ in
         assert lib.assertMsg (
           umbrielDesktop.programs.umbriel.enable
           && !umbrielDesktop.programs.niri.enable
-          && !((home umbrielDesktop).programs.noctalia.enable or false)
+          && (home umbrielDesktop).programs.noctalia.enable
+          && !(home umbrielDesktop).programs.noctalia.systemd.enable
           && !((home umbrielDesktop).xdg.configFile ? "umbriel/host.toml")
-          && !((home umbrielDesktop).xdg.configFile ? "umbriel/stylix.toml")
           && !umbrielDesktop.systemd.user.services.umbriel.restartIfChanged
           && !umbrielDesktop.systemd.user.services.umbriel.stopIfChanged
         ) "A sessão Umbriel deixou de ser independente ou passou a encerrar durante rebuilds.";

@@ -10,9 +10,28 @@
   };
 
   flake.modules.homeManager.development =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     let
       py313 = pkgs.python313;
+      codex1 = pkgs.writeShellApplication {
+        name = "codex1";
+        text = ''
+          export CODEX_HOME="$HOME/.codex"
+          exec ${lib.getExe pkgs.codex} "$@"
+        '';
+      };
+      codex2 = pkgs.writeShellApplication {
+        name = "codex2";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          export CODEX_HOME="$HOME/.codex2"
+          (
+            umask 077
+            mkdir -p -- "$CODEX_HOME"
+          )
+          exec ${lib.getExe pkgs.codex} -c 'cli_auth_credentials_store="file"' "$@"
+        '';
+      };
     in
     {
       home.packages = with pkgs; [
@@ -27,6 +46,8 @@
         dbeaver-bin
         opencode
         codex
+        codex1
+        codex2
         github-desktop
       ];
 

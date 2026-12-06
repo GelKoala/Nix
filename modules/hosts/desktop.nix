@@ -112,6 +112,7 @@ in
 
           # Monitores, widgets e caminhos de wallpapers específicos desta máquina.
           xdg.configFile."niri/host.kdl".text = builtins.readFile ./_desktop/niri.kdl;
+          xdg.configFile."umbriel/host.toml".source = ./_desktop/umbriel.toml;
           programs.noctalia.settings = builtins.fromTOML (builtins.readFile ./_desktop/noctalia.toml);
         };
       })

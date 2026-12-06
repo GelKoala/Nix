@@ -6,9 +6,8 @@ A sessão fica disponível no ReGreet; a preferência da máquina continua Niri.
 
 ## Configuração editável
 
-Edite `modules/desktop/_umbriel/config-v2.toml`. O conteúdo foi baseado na
-configuração original do pacote `0-unstable-2026-10-06`, com a sintaxe dos
-atalhos adaptada posteriormente. Você pode personalizá-lo diretamente.
+Edite `modules/desktop/_umbriel/config.toml`. Ele contém os atalhos, a
+configuração de teclado e mouse e a inicialização do Noctalia.
 Para consultar a versão escolhida pelo lock, sem depender de uma versão
 copiada nesta documentação:
 
@@ -17,14 +16,20 @@ nix eval --raw --no-write-lock-file \
   path:.#nixosConfigurations.desktop.config.programs.umbriel.package.version
 ```
 
-O arquivo anterior, `modules/desktop/_umbriel/config.toml`, permanece intacto
-para a geração antiga. As duas versões do Umbriel usam sintaxes incompatíveis;
-preservar os dois caminhos evita alterar a sessão atual ou quebrar seus atalhos
-ao voltar de geração. Escolha o arquivo correspondente à geração usada.
+`config.backup.toml` guarda a configuração anterior, com a sintaxe de atalhos
+do Umbriel antigo. Se voltar a uma geração que usa essa sintaxe, selecione o
+backup explicitamente com `umbriel -c <caminho-para-config.backup.toml>`.
+`config-v2.toml` é um link para `config.toml` para manter válidas as gerações
+que ainda apontam para o nome anterior.
 
 O Home Manager liga `~/.config/umbriel/config.toml` a esse arquivo por
 `mkOutOfStoreSymlink`, como no Niri. O caminho do repositório vem de
 `revachol.configDirectory`, normalmente `~/.revachol`.
+O Umbriel também carrega `host.toml` e `stylix.toml` ao lado desse link. No
+desktop, `modules/hosts/_desktop/umbriel.toml` define o modo, a escala e o VRR do
+DP-1, além do destino da mesa digitalizadora. O Home Manager gera `stylix.toml`
+com as cores, a fonte e o cursor do tema ativo. Alterações nesses dois arquivos
+exigem aplicar a configuração do sistema.
 
 Ao salvar, o Umbriel recarrega as opções que permitem recarga. Opções de
 inicialização, como `general.autostart`, exigem sair e entrar na sessão.
@@ -41,24 +46,13 @@ Atualizações do pacote passam a valer na próxima sessão.
 
 ## Painel e aplicativos dos atalhos
 
-O TOML deste repositório contém atalhos para Kitty e Noctalia. O atalho do
-Noctalia envia uma mensagem ao painel e depende de ele já estar rodando.
-Atualmente, `general.autostart` está comentado: entrar no Umbriel não inicia
-o Noctalia automaticamente.
+Umbriel e Niri usam o mesmo módulo do Noctalia, incluindo a paleta e os wallpapers
+definidos no desktop. Cada compositor inicia o painel pela própria configuração
+de sessão. O `autostart` do Umbriel entra em vigor no próximo login.
 
-No desktop completo, o Noctalia está instalado pela composição com Niri.
-Uma máquina que importe apenas o módulo Umbriel não recebe o Noctalia por
-esse módulo. No Niri, quem inicia o painel é `spawn-at-startup` no KDL;
-o serviço systemd do Noctalia permanece desabilitado.
-
-Para experimentar o painel em uma sessão Umbriel, com o pacote instalado,
-execute `noctalia` em um terminal. Para iniciá-lo a cada login, configure
-`autostart = ["noctalia"]` na seção `[general]` do TOML e entre novamente na
-sessão. Essa escolha é independente da instalação do pacote.
-
-O atalho `Mod+Return` chama `kitty` diretamente; ele não acompanha uma troca
-do terminal padrão no inventário. As integrações de tema, painel e monitor
-podem ser acrescentadas no TOML conforme sua preferência.
+`Super+Espaço` abre o launcher, `Print` chama a captura de região e `Super+T`
+ou `Super+Enter` abre o terminal padrão do inventário. Os atalhos de mídia,
+volume, microfone e brilho usam `Super+Alt` no lugar do `Mod5` do Niri.
 
 ## nixpkgs ou flake oficial
 
@@ -94,8 +88,8 @@ sudo nixos-rebuild switch --no-write-lock-file --cores 6 --max-jobs 1 --flake pa
 
 Depois, escolha Umbriel no ReGreet. Edições posteriores no TOML dispensam rebuild.
 
-Os checks validam o TOML com o binário do pacote e avaliam a composição completa
-do desktop e uma base gráfica com Umbriel independente:
+Os checks validam o TOML e seus includes com o binário do pacote. Eles avaliam
+o desktop e uma base gráfica com Umbriel e Noctalia:
 
 ```sh
 nix build --no-write-lock-file --cores 6 --max-jobs 1 \

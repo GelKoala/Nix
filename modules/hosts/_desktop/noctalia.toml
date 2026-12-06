@@ -56,24 +56,21 @@ widget_order = [ "lockscreen-login-box@DP-2", "lockscreen-login-box@DP-1", "lock
         show_login_button = true
 
 [wallpaper]
-directory = "/storage/Media"
+directory = "/storage/Media/Wallpapers"
 enabled = true
 
     [wallpaper.automation]
     enabled = true
 
     [wallpaper.default]
-    path = "/storage/Media/wallpaperflare.com_wallpaper.jpg"
+    path = "/storage/Media/Wallpapers/smoke-rain-water-outdoors-5k-9y-2546x1075.jpg"
 
     [wallpaper.last]
-    path = "/storage/Media/wallpaperflare.com_wallpaper.jpg"
+    path = "/storage/Media/Wallpapers/smoke-rain-water-outdoors-5k-9y-2546x1075.jpg"
 
     [wallpaper.monitors.DP-1]
-    path = "/storage/Media/road_asphalt_rain_141217_2560x1080.jpg"
+    path = "/storage/Media/Wallpapers/smoke-rain-water-outdoors-5k-9y-2546x1075.jpg"
 
     [wallpaper.monitors.DP-2]
-    path = "/storage/Media/wallpaperflare.com_wallpaper.jpg"
-
-    [wallpaper.monitors.winit]
-    path = "/storage/Media/wallhaven-yqekql.jpg"
+    path = "/storage/Media/Wallpapers/rain-in-mountains-21-2546x1075.jpg"
 

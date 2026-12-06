@@ -5,6 +5,8 @@
     nixos.noctalia =
       { pkgs, ... }:
       {
+        # Niri e Umbriel podem importar este módulo no mesmo host.
+        key = "revachol.nixos.noctalia";
         home-manager.sharedModules = [ config.flake.modules.homeManager.noctalia ];
 
         # Integração com menus XDG do KDE, inclusive fora da sessão Plasma.
@@ -35,8 +37,7 @@
 
         programs.noctalia = {
           enable = true;
-          # O KDL do Niri inicia o painel. Evita um segundo lançamento por systemd.
-          # No Umbriel, a inicialização depende do autostart escolhido no TOML.
+          # Niri e Umbriel iniciam o painel pela configuração de cada sessão.
           systemd.enable = false;
           package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
         };

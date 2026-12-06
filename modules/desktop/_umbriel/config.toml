@@ -1,33 +1,20 @@
-# Umbriel starting configuration
+# Configuração da sessão Umbriel
 #
-# Copy this file to ~/.config/umbriel/config.toml. Most changes apply when the
-# file is saved. Check edits with `umbriel config validate`.
-#
-# Complete reference: https://docs.noctalia.dev/umbriel/
-#
-# Commented settings below are examples, not built-in defaults.
+# O Home Manager liga este arquivo a ~/.config/umbriel/config.toml.
+# Valide a configuração com `umbriel config validate`.
 
 # ==============================================================================
 # Includes
 
-# Optional split configuration
-# https://docs.noctalia.dev/umbriel/configuration/#include
-[include]
-files = []
-
+# Arquivos ao lado do link em ~/.config/umbriel, fornecidos pelo Home Manager.
 [include.optional]
-files = []
+files = ["host.toml", "stylix.toml"]
 
 # ==============================================================================
 # General
 
-# Optional session examples. XWayland support is enabled by default.
-# https://docs.noctalia.dev/umbriel/configuration/#general
-# [general]
-# autostart = ["noctalia", "kitty"]
-# xwayland = false
-# Sharp X11 apps and games on scaled outputs; they see physical resolutions.
-# xwayland_native_resolution = true
+[general]
+autostart = ["noctalia"]
 
 # ==============================================================================
 # Lid events
@@ -37,8 +24,8 @@ files = []
 # `umbriel outputs`.
 # https://docs.noctalia.dev/umbriel/configuration/#events
 # [events]
-# lid_close = "umbriel msg output-disable:eDP-1"
-# lid_open = "umbriel msg output-enable:eDP-1"
+# lid_close = "umbriel msg output-disable eDP-1"
+# lid_open = "umbriel msg output-enable eDP-1"
 
 # ==============================================================================
 # Screencast
@@ -53,15 +40,7 @@ files = []
 # ==============================================================================
 # Outputs
 
-# Outputs are machine-specific. Run `umbriel outputs` to find names and modes.
-# https://docs.noctalia.dev/umbriel/outputs/
-#
-# [output.DP-1]
-# mode = "2560x1440@144"
-# position = [0, 0]
-# scale = 1.25
-# vrr = "fullscreen"
-# hdr = "auto"
+# O arquivo host.toml define os monitores e o destino da mesa digitalizadora.
 
 # ==============================================================================
 # Appearance
@@ -92,7 +71,7 @@ radius = 3
 # selection = "unused_first" # or round_robin, random
 # Select with border = "borders" in your [effects] table.
 # Add to your existing [keybinds] table:
-# "Mod+Shift+E" = "effect-border-cycle:borders"
+# "Mod+Shift+E" = "effect-border-cycle borders"
 # "Mod+Ctrl+E" = "effect-border-toggle"
 # "Mod+Alt+E" = "effect-border-reset"
 
@@ -101,10 +80,20 @@ radius = 3
 
 # ==============================================================================
 # Input
-# Enable NumLock when a physical keyboard connects.
 # https://docs.noctalia.dev/umbriel/input/
+[input]
+middle_click_paste = false
+
 [input.keyboard]
+layout = "br"
 numlock_toggle = true
+repeat_delay = 600
+repeat_rate = 25
+track_layout = "global"
+
+[input.mouse]
+accel_profile = "flat"
+sensitivity = 0.0
 
 # Focus can follow the pointer across tiled, floating, and pinned windows.
 # [input.focus]
@@ -124,11 +113,37 @@ numlock_toggle = true
 [keybinds]
 
 # Applications and session
-"Mod+Return" = { action = "spawn:kitty", repeat = false }
-"Mod" = "spawn:noctalia msg panel-toggle launcher"
+"Mod+Return" = { action = "spawn default-terminal", repeat = false }
+"Mod+T" = { action = "spawn default-terminal", repeat = false }
+"Mod+B" = { action = "spawn default-browser", repeat = false }
+"Mod+E" = { action = "spawn default-filemanager", repeat = false }
+"Mod+I" = { action = "spawn default-imageviewer", repeat = false }
+"Mod+M" = { action = "spawn default-musicplayer", repeat = false }
+"Mod+D" = { action = "spawn vesktop", repeat = false }
+"Mod+O" = { action = "spawn obsidian", repeat = false }
+"Mod+Z" = { action = "spawn zeditor", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+# Noctalia. Super+Alt substitui o modificador Mod5 dos atalhos do Niri.
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Alt+KP_4" = { action = "spawn noctalia msg media previous", repeat = false }
+"Mod+Alt+KP_5" = { action = "spawn noctalia msg media toggle", repeat = false }
+"Mod+Alt+KP_6" = { action = "spawn noctalia msg media next", repeat = false }
+"Mod+Alt+KP_Left" = { action = "spawn noctalia msg media previous", repeat = false }
+"Mod+Alt+KP_Begin" = { action = "spawn noctalia msg media toggle", repeat = false }
+"Mod+Alt+KP_Right" = { action = "spawn noctalia msg media next", repeat = false }
+"Mod+Alt+KP_8" = "spawn noctalia msg volume-up 10"
+"Mod+Alt+KP_2" = "spawn noctalia msg volume-down 10"
+"Mod+Alt+KP_Up" = "spawn noctalia msg volume-up 10"
+"Mod+Alt+KP_Down" = "spawn noctalia msg volume-down 10"
+"Mod+Alt+Shift+KP_Add" = "spawn noctalia msg mic-volume-up 10%"
+"Mod+Alt+Shift+KP_Subtract" = "spawn noctalia msg mic-volume-down 10%"
+"Mod+Alt+M" = { action = "spawn noctalia msg mic-mute", repeat = false }
+"Mod+Alt+KP_Add" = "spawn noctalia msg brightness-up 10"
+"Mod+Alt+KP_Subtract" = "spawn noctalia msg brightness-down 10"
 
 # Focus and movement
 "Mod+Left" = "window-focus-left"
@@ -141,19 +156,24 @@ numlock_toggle = true
 "Mod+L" = "window-focus-right"
 "Mod+F1" = "window-focus-next"
 "Mod+Shift+Left" = "column-move-left"
-"Mod+Shift+Down" = "window-move-down"
-"Mod+Shift+Up" = "window-move-up"
 "Mod+Shift+Right" = "column-move-right"
 
 # Window state and layout
-"Mod+T" = { action = "window-toggle-floating", repeat = false }
-"Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+Shift+T" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+R" = { action = "window-focus-switch-floating", repeat = false }
 "Mod+P" = { action = "window-toggle-pinned", repeat = false }
-"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
 "Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
-"Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Ctrl+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+R" = "window-cycle-primary-extent"
-"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Equal" = "window-modify-primary-extent 0.1"
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent 0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Ctrl+Up" = "window-cycle-primary-extent"
+"Mod+Ctrl+Down" = "window-cycle-secondary-extent"
+"Mod+Ctrl+Left" = "window-consume-or-expel-left"
+"Mod+Ctrl+Right" = "window-consume-or-expel-right"
 "Mod+Comma" = "window-consume-left"
 "Mod+Period" = "window-consume-right"
 "Mod+Ctrl+Comma" = "window-consume-from-left"
@@ -163,33 +183,36 @@ numlock_toggle = true
 "Mod+Alt+Left" = "column-focus-tab-previous"
 "Mod+WheelUp" = "window-focus-left"
 "Mod+WheelDown" = "window-focus-right"
-"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
 
 # Workspaces
-"Mod+1" = "workspace-switch:1"
-"Mod+2" = "workspace-switch:2"
-"Mod+3" = "workspace-switch:3"
-"Mod+4" = "workspace-switch:4"
-"Mod+5" = "workspace-switch:5"
-"Mod+6" = "workspace-switch:6"
-"Mod+7" = "workspace-switch:7"
-"Mod+8" = "workspace-switch:8"
-"Mod+9" = "workspace-switch:9"
-"Mod+Shift+1" = "window-move-to-workspace:1"
-"Mod+Shift+2" = "window-move-to-workspace:2"
-"Mod+Shift+3" = "window-move-to-workspace:3"
-"Mod+Shift+4" = "window-move-to-workspace:4"
-"Mod+Shift+5" = "window-move-to-workspace:5"
-"Mod+Shift+6" = "window-move-to-workspace:6"
-"Mod+Shift+7" = "window-move-to-workspace:7"
-"Mod+Shift+8" = "window-move-to-workspace:8"
-"Mod+Shift+9" = "window-move-to-workspace:9"
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+"Mod+Shift+1" = "column-move-to-workspace 1"
+"Mod+Shift+2" = "column-move-to-workspace 2"
+"Mod+Shift+3" = "column-move-to-workspace 3"
+"Mod+Shift+4" = "column-move-to-workspace 4"
+"Mod+Shift+5" = "column-move-to-workspace 5"
+"Mod+Shift+6" = "column-move-to-workspace 6"
+"Mod+Shift+7" = "column-move-to-workspace 7"
+"Mod+Shift+8" = "column-move-to-workspace 8"
+"Mod+Shift+9" = "column-move-to-workspace 9"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+Page_Down" = "workspace-next"
+"Mod+Shift+Up" = "column-move-to-workspace-previous"
+"Mod+Shift+Down" = "column-move-to-workspace-next"
 
 # Scratchpad
 "Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
-"Mod+Space" = "scratchpad-toggle"
+"Mod+Alt+Space" = "scratchpad-toggle"
 "Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
-"Mod+Tab" = "scratchpad-focus-next"
 
 # ==============================================================================
 # Layout
