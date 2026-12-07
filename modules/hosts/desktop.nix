@@ -17,8 +17,7 @@ in
     timezone = "America/Sao_Paulo";
     locale = "pt_BR.UTF-8";
 
-    # Cópia editável usada pelo revacholctl e pelas configurações das sessões.
-    # Niri e Umbriel leem seus arquivos daqui, permitindo alterações sem rebuild.
+    # Cópia editável usada pelo revacholctl e pela configuração do Umbriel.
     configDirectory = "${user.homeDirectory}/.revachol";
   };
 
@@ -31,10 +30,8 @@ in
       md.amdgpu
       md.desktop-peripherals
 
-      # Sessões disponíveis no login.
-      md.niri
+      # Sessão gráfica do desktop.
       md.umbriel
-      md.plasma
 
       # Atividades e serviços opcionais.
       md.development
@@ -72,7 +69,8 @@ in
             --profile /nix/var/nix/profiles/system --delete-generations +10
         '';
 
-        services.displayManager.defaultSession = "niri";
+        services.displayManager.defaultSession = "umbriel";
+        users.users.${user.username}.shell = config.programs.fish.package;
         system.stateVersion = "25.11";
 
         revachol = {
@@ -107,7 +105,6 @@ in
           programs.mangohud.settings.output_folder = "${user.homeDirectory}/Relatorios/MangoHud";
 
           # Monitores, widgets e caminhos de wallpapers específicos desta máquina.
-          xdg.configFile."niri/host.kdl".text = builtins.readFile ./_desktop/niri.kdl;
           xdg.configFile."umbriel/host.toml".source = ./_desktop/umbriel.toml;
           programs.noctalia.settings = builtins.fromTOML (builtins.readFile ./_desktop/noctalia.toml);
         };

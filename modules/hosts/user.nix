@@ -14,13 +14,12 @@
     # Use o identificador da entrada .desktop instalada pelo aplicativo.
     # A instalação e as preferências de cada app ficam em modules/apps.
     apps = {
-      browser = "vivaldi-stable.desktop";
-      fileManager = "org.kde.dolphin.desktop";
-      pdf = "vivaldi-stable.desktop";
-      imageViewer = "qimgv.desktop";
-      # O Pear Desktop fornece a entrada com o identificador do YouTube Music.
-      musicPlayer = "com.github.th-ch.youtube-music.desktop";
-      terminal = "kitty.desktop";
+      browser = "helium.desktop";
+      fileManager = "dev.noctalia.luciole.desktop";
+      pdf = "sioyek.desktop";
+      imageViewer = "swayimg.desktop";
+      mediaPlayer = "mpv.desktop";
+      terminal = "foot.desktop";
     };
   };
 }

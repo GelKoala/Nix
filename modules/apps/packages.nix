@@ -4,18 +4,18 @@
   flake.modules.homeManager.applications =
     { pkgs, ... }:
     {
+      programs.sioyek.enable = true;
+
       home.packages = with pkgs; [
         # Comunicação e contas.
         discord
         protonmail-bridge
 
         # Navegadores e imagens.
-        zen-browser
-        geeqie
-        qimgv
+        librewolf
+        swayimg
 
         # Arquivos e utilitários.
-        # Mantém o gerenciador disponível também em uma máquina sem Plasma.
         dolphin
         _7zz
         unar

@@ -3,11 +3,11 @@
   flake.modules.homeManager.media =
     { pkgs, ... }:
     {
-      # Aplicativos de streaming de vídeo e música instalados no perfil do usuário.
+      # Reprodutor local e aplicativos de streaming.
       home.packages = with pkgs; [
+        mpv
         stremio-linux-shell
         pear-desktop
-        spotify
       ];
     };
 }

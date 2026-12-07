@@ -1,4 +1,4 @@
-# Vivaldi: módulo nativo do Home Manager, com as mesmas preferências nas sessões.
+# Vivaldi: instalação e preferências pelo Home Manager.
 { ... }:
 {
   flake.modules.homeManager.applications = {
@@ -11,7 +11,7 @@
         "--ozone-platform-hint=auto"
         "--enable-features=UseOzonePlatform,WaylandWindowDecorations,VaapiVideoDecodeLinuxGL"
 
-        # Usa o GNOME Keyring tanto no Niri quanto no Plasma.
+        # Usa o GNOME Keyring disponível na sessão.
         "--password-store=gnome-libsecret"
       ];
     };

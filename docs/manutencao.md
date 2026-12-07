@@ -47,9 +47,9 @@ nix build --no-write-lock-file --no-link --cores 6 --max-jobs 1 \
 ```
 
 As verificações avaliam as bases mínima, de servidor e pessoal, além das
-composições gráficas com Niri e Umbriel. O check de servidor confere a ausência
+composições gráficas com Umbriel. O check de servidor confere a ausência
 de recursos pessoais, as portas fechadas por padrão e as restrições de SSH.
-Os testes validam o KDL, o TOML, o `revacholctl`, as migrações do home e a
+Os testes validam o TOML do Umbriel, o `revacholctl`, as migrações do home e a
 proteção dos arquivos do Pi. Os testes de arquivos usam dados temporários. A
 avaliação de bases usa `boot.isContainer` para dispensar a configuração de
 discos e bootloader. O build do desktop inclui ShellCheck para o comando
@@ -58,7 +58,7 @@ gerado. Para testar a inicialização, use a VM. [Laboratório da VM](homelab-vm
 `revacholctl boot` registra a geração para o próximo boot. `revacholctl switch`
 aplica a configuração imediatamente. Na primeira troca de gerenciador de
 login, prefira `boot` e reinicie quando puder testar o login. O ReGreet oferece
-Niri, Umbriel e Plasma e memoriza a última sessão escolhida.
+Umbriel como sessão do desktop e memoriza a última sessão escolhida.
 
 `REVACHOL_DIR` e `REVACHOL_HOST` permitem selecionar outra cópia ou host.
 Os atalhos de shell `update`, `nix-rebuild` e `revachol` estão em
@@ -139,9 +139,8 @@ mantido que poupe uma compilação local cara. Registre sua revisão no lock.
 
 O `programs.vivaldi` usa o pacote do Nixpkgs fixado pelo lock. Os
 `commandLineArgs` do módulo selecionam `gnome-libsecret` para usar o GNOME
-Keyring no Niri e no Plasma. A base gráfica habilita esse chaveiro, o login o
-desbloqueia via PAM e o Plasma configura a interface Secret Service para que
-o chaveiro compartilhado seja usado. [Módulo do Vivaldi](../modules/apps/vivaldi.nix)
+Keyring. A base gráfica habilita esse chaveiro e o login o desbloqueia via PAM.
+[Módulo do Vivaldi](../modules/apps/vivaldi.nix)
 
 Os overrides em `packages/overrides/` partem da versão e da fonte no Nixpkgs
 fixado. Confira a condição de retirada ao atualizar um pacote corrigido.
@@ -152,7 +151,6 @@ fixado. Confira a condição de retirada ao atualizar um pacote corrigido.
 | [gearlever.nix](../packages/overrides/gearlever.nix) | Helper de offset e metadados alternativos para AppImages. Reveja quando a receita e o extrator cobrirem ambos. |
 | [github-desktop.nix](../packages/overrides/github-desktop.nix) | URLs de protocolo no Linux e templates do Git integrado. Revise cada parte separadamente. |
 | [liborbispkg.nix](../packages/overrides/liborbispkg.nix) | Leitura completa de setores comprimidos. Reveja quando a fonte garantir o preenchimento do setor. |
-| [qimgv.nix](../packages/overrides/qimgv.nix) | Identificador Qt sem a extensão `.desktop`. Reveja quando a fonte trouxer a correção. |
 
 O DwarFS condiciona a correção à versão `0.15.8` em `x86_64-linux`. Nesse
 pacote, `ctest --parallel 1` serializa somente os testes. As demais correções
@@ -188,10 +186,9 @@ são escolhidos no host. [VM e OptiPlex](homelab-vm.md#levar-ao-servidor-físico
 
 ## Sessões e dados locais
 
-O Niri liga `modules/desktop/_niri/config.kdl` à configuração editável.
-No desktop, o Home Manager gera `niri/host.kdl` a partir de
-`modules/hosts/_desktop/niri.kdl`. A configuração comum oferece um arquivo
-vazio para outros hosts. O Noctalia lê ajustes locais de
+O Umbriel lê a configuração editável de `modules/desktop/_umbriel/config.toml`.
+No desktop, o Home Manager fornece `umbriel/host.toml` a partir de
+`modules/hosts/_desktop/umbriel.toml`. O Noctalia lê ajustes locais de
 `modules/hosts/_desktop/noctalia.toml`. Seu módulo de aparência usa a paleta
 do Stylix e `programs.noctalia.customPalettes` para gerar a paleta do painel.
 `pure_black_dark` mantém os fundos pretos. A paleta é escolhida
@@ -200,11 +197,9 @@ separadamente das fontes, do cursor e dos wallpapers.
 `default-browser`, `default-terminal`, `default-filemanager`,
 `default-musicplayer`, `default-imageviewer` e `default-pdf` recebem arquivos
 e URLs aceitos pela entrada `.desktop`. Para opções da CLI, use o executável
-do aplicativo. Os nomes `niri-*` também são oferecidos para compatibilidade
-com os atalhos editáveis e as gerações anteriores. O Home Manager gera
+do aplicativo. O Home Manager gera
 `mimeapps.list` a partir das escolhas em `hosts/user.nix` e pode substituir
-uma cópia local na ativação. Use o inventário para mudanças permanentes,
-inclusive se alterar um padrão pela interface do Plasma.
+uma cópia local na ativação. Use o inventário para mudanças permanentes.
 [Aplicativos padrão](../modules/apps/default-apps.nix)
 
 O módulo `home-layout.nix` define `~/.config`, `~/.cache`, `~/.local/share`
@@ -240,7 +235,6 @@ Alguns ajustes locais têm finalidades específicas.
 | --- | --- |
 | JamesDSP | O autostart chama o executável instalado com `--tray`. |
 | Vesktop | Um wrapper passa o argumento de volume do microfone via WebRTC. |
-| Plasma | `qt.kde.settings` ajusta a interface Secret Service do KWallet. Os ajustes de inicialização incluem Baloo e DrKonqi. |
-| Niri | `niri-session` importa o PATH da sessão de login. A configuração preserva a sessão durante a ativação. |
+| Umbriel | O módulo preserva a sessão durante a ativação. |
 | LACT | `services.lact.enable` habilita o serviço. As preferências ficam editáveis no aplicativo. |
 | Pi | `homeManager.pi` habilita o agente e a sessão tmux. `runtimeInputs` fornece as ferramentas do comando. `homeManager.study` seleciona separadamente os aplicativos de leitura e estudo. |

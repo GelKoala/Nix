@@ -49,6 +49,10 @@
       ];
 
       programs = {
+        fish = {
+          enable = true;
+          shellAliases = aliases;
+        };
         zsh = {
           enable = true;
           shellAliases = aliases;

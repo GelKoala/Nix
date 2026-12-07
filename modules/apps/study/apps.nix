@@ -6,12 +6,6 @@
       colors = config.lib.stylix.colors;
     in
     {
-      # Leitor de documentos.
-      programs.sioyek = {
-        enable = true;
-        package = pkgs.sioyek;
-      };
-
       # Aplicativos de estudo e suas integrações existentes.
       home.packages = with pkgs; [
         (obsidian.overrideAttrs (old: {
@@ -29,7 +23,7 @@
         zed-editor
         siyuan
         speedcrunch
-        xournalpp
+        rnote
         anki
         sidemark
         zathura

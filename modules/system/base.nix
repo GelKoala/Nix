@@ -64,7 +64,6 @@ in
         config = {
           # Ferramentas básicas disponíveis mesmo fora da sessão gráfica.
           environment.systemPackages = with pkgs; [
-            vim
             neovim
             wget
             git

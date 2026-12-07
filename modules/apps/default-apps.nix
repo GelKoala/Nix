@@ -1,6 +1,15 @@
 # Aplicativos preferidos para abrir links, arquivos, pastas e terminais.
 { ... }:
 {
+  flake.modules.nixos.applications =
+    { config, ... }:
+    {
+      xdg.terminal-exec = {
+        enable = true;
+        settings.default = [ config.revachol.user.apps.terminal ];
+      };
+    };
+
   flake.modules.homeManager.applications =
     {
       config,
@@ -26,17 +35,9 @@
         (launcher "default-browser" apps.browser)
         (launcher "default-terminal" apps.terminal)
         (launcher "default-filemanager" apps.fileManager)
-        (launcher "default-musicplayer" apps.musicPlayer)
+        (launcher "default-musicplayer" apps.mediaPlayer)
         (launcher "default-imageviewer" apps.imageViewer)
         (launcher "default-pdf" apps.pdf)
-
-        # Compatibilidade com o KDL editável e gerações anteriores: os aliases
-        # usam o mesmo launcher; editar o repositório não quebra a sessão ativa.
-        (launcher "niri-browser" apps.browser)
-        (launcher "niri-terminal" apps.terminal)
-        (launcher "niri-filemanager" apps.fileManager)
-        (launcher "niri-musicplayer" apps.musicPlayer)
-        (launcher "niri-imageviewer" apps.imageViewer)
       ];
 
       xdg = {
@@ -58,6 +59,26 @@
             "image/jpeg" = apps.imageViewer;
             "image/webp" = apps.imageViewer;
             "image/gif" = apps.imageViewer;
+            "image/avif" = apps.imageViewer;
+            "image/bmp" = apps.imageViewer;
+            "image/svg+xml" = apps.imageViewer;
+            "image/tiff" = apps.imageViewer;
+
+            # Formatos comuns de áudio e vídeo.
+            "audio/aac" = apps.mediaPlayer;
+            "audio/flac" = apps.mediaPlayer;
+            "audio/mp4" = apps.mediaPlayer;
+            "audio/mpeg" = apps.mediaPlayer;
+            "audio/ogg" = apps.mediaPlayer;
+            "audio/wav" = apps.mediaPlayer;
+            "audio/x-wav" = apps.mediaPlayer;
+            "video/mp4" = apps.mediaPlayer;
+            "video/mpeg" = apps.mediaPlayer;
+            "video/ogg" = apps.mediaPlayer;
+            "video/quicktime" = apps.mediaPlayer;
+            "video/vnd.avi" = apps.mediaPlayer;
+            "video/webm" = apps.mediaPlayer;
+            "video/x-matroska" = apps.mediaPlayer;
 
             # Pastas e arquivos compactados.
             "inode/directory" = apps.fileManager;
@@ -68,9 +89,6 @@
             "application/x-rar" = archiveManager;
             "application/x-tar" = archiveManager;
           };
-
-          # Evita oferecer o Kitty como gerenciador de arquivos.
-          associations.removed."inode/directory" = [ "kitty-open.desktop" ];
         };
       };
     };

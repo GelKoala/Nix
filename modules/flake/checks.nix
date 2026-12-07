@@ -51,12 +51,6 @@ in
           modules.nixos.personalbase
           personalSettings
         ]).config;
-      niriDesktop =
-        (makeSystem [
-          modules.nixos.desktop-base
-          modules.nixos.niri
-          personalSettings
-        ]).config;
       umbrielDesktop =
         (makeSystem [
           modules.nixos.desktop-base
@@ -105,29 +99,15 @@ in
             "fish"
             "revacholctl"
           ] (map lib.getName configuration.environment.systemPackages) == [ ];
-      niriCheck =
-        name: configuration:
-        pkgs.runCommand name
-          {
-            nativeBuildInputs = [ configuration.programs.niri.package ];
-          }
-          ''
-            cp ${../desktop/_niri/config.kdl} config.kdl
-            cp ${(home configuration).xdg.configFile."niri/host.kdl".source} host.kdl
-            cp ${(home configuration).xdg.configFile."niri/stylix.kdl".source} stylix.kdl
-            substituteInPlace config.kdl \
-              --replace-fail '~/.config/niri/host.kdl' './host.kdl' \
-              --replace-fail '~/.config/niri/stylix.kdl' './stylix.kdl'
-            niri validate --config config.kdl
-            touch "$out"
-          '';
       umbrielCheck =
         name: configuration:
         let
           files = (home configuration).xdg.configFile;
+          package = configuration.programs.umbriel.package;
         in
-        pkgs.runCommand name { nativeBuildInputs = [ configuration.programs.umbriel.package ]; } ''
-          ln -s ${../desktop/_umbriel/config.toml} config.toml
+        pkgs.runCommand name { nativeBuildInputs = [ package ]; } ''
+          substitute ${../desktop/_umbriel/config.toml} config.toml \
+            --replace-fail '/run/current-system/sw/share/umbriel/' '${package}/share/umbriel/'
           ln -s ${files."umbriel/stylix.toml".source} stylix.toml
           ${lib.optionalString (files ? "umbriel/host.toml") ''
             ln -s ${files."umbriel/host.toml".source} host.toml
@@ -187,33 +167,20 @@ in
           pkgs.runCommand "personal-headless" { } ''touch "$out"''
         );
 
-      checks.desktop-niri-minimal =
-        assert lib.assertMsg (
-          niriDesktop.programs.niri.enable
-          && niriDesktop.services.greetd.enable
-          && !niriDesktop.systemd.user.services.niri.restartIfChanged
-          && !niriDesktop.systemd.user.services.niri.stopIfChanged
-          && !(niriDesktop.services.desktopManager.plasma6.enable)
-          && !(niriDesktop.programs.steam.enable)
-          && !(niriDesktop.virtualisation.podman.enable)
-          && !(home niriDesktop).programs.tmux.enable
-          && !(home niriDesktop).programs.direnv.enable
-          && (home niriDesktop).xdg.userDirs.enable
-          && !(lib.hasInfix "/storage/" (builtins.toJSON (home niriDesktop).programs.noctalia.settings))
-          && (home niriDesktop).xdg.configFile."niri/host.kdl".text == ""
-        ) "A base gráfica com Niri passou a depender de outro recurso ou desta máquina.";
-        builtins.seq niriDesktop.system.build.toplevel.drvPath (
-          niriCheck "desktop-niri-minimal" niriDesktop
-        );
-
-      checks.niri-desktop = niriCheck "niri-desktop" config.flake.nixosConfigurations.desktop.config;
-
       checks.desktop-umbriel-minimal =
         assert lib.assertMsg (
           umbrielDesktop.programs.umbriel.enable
           && !umbrielDesktop.programs.niri.enable
+          && umbrielDesktop.services.greetd.enable
+          && !umbrielDesktop.services.desktopManager.plasma6.enable
+          && !umbrielDesktop.programs.steam.enable
+          && !umbrielDesktop.virtualisation.podman.enable
+          && !(home umbrielDesktop).programs.tmux.enable
+          && !(home umbrielDesktop).programs.direnv.enable
+          && (home umbrielDesktop).xdg.userDirs.enable
           && (home umbrielDesktop).programs.noctalia.enable
           && !(home umbrielDesktop).programs.noctalia.systemd.enable
+          && !(lib.hasInfix "/storage/" (builtins.toJSON (home umbrielDesktop).programs.noctalia.settings))
           && !((home umbrielDesktop).xdg.configFile ? "umbriel/host.toml")
           && !umbrielDesktop.systemd.user.services.umbriel.restartIfChanged
           && !umbrielDesktop.systemd.user.services.umbriel.stopIfChanged

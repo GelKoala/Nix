@@ -2,7 +2,7 @@
 
 O módulo `modules/desktop/umbriel.nix` habilita `programs.umbriel` do NixOS.
 O pacote e o portal vêm do nixpkgs fixado em `flake.lock`, sem patches locais.
-A sessão fica disponível no ReGreet; a preferência da máquina continua Niri.
+Umbriel é a sessão padrão declarada para o desktop e está disponível no ReGreet.
 
 ## Configuração editável
 
@@ -23,7 +23,7 @@ backup explicitamente com `umbriel -c <caminho-para-config.backup.toml>`.
 que ainda apontam para o nome anterior.
 
 O Home Manager liga `~/.config/umbriel/config.toml` a esse arquivo por
-`mkOutOfStoreSymlink`, como no Niri. O caminho do repositório vem de
+`mkOutOfStoreSymlink`. O caminho do repositório vem de
 `revachol.configDirectory`, normalmente `~/.revachol`.
 O Umbriel também carrega `host.toml` e `stylix.toml` ao lado desse link. No
 desktop, `modules/hosts/_desktop/umbriel.toml` define o modo, a escala e o VRR do
@@ -41,18 +41,17 @@ umbriel config validate -c ~/.config/umbriel/config.toml
 
 Rebuilds preservam suas edições porque o conteúdo permanece no repositório,
 fora da Nix store. O serviço também tem `restartIfChanged = false` e
-`stopIfChanged = false`, preservando a sessão em rebuilds normais, como no Niri.
+`stopIfChanged = false`, preservando a sessão em rebuilds normais.
 Atualizações do pacote passam a valer na próxima sessão.
 
 ## Painel e aplicativos dos atalhos
 
-Umbriel e Niri usam o mesmo módulo do Noctalia, incluindo a paleta e os wallpapers
-definidos no desktop. Cada compositor inicia o painel pela própria configuração
-de sessão. O `autostart` do Umbriel entra em vigor no próximo login.
+O módulo do Noctalia usa a paleta e os wallpapers definidos no desktop. O
+Umbriel inicia o painel pelo `autostart`, que entra em vigor no próximo login.
 
 `Super+Espaço` abre o launcher, `Print` chama a captura de região e `Super+T`
 ou `Super+Enter` abre o terminal padrão do inventário. Os atalhos de mídia,
-volume, microfone e brilho usam `Super+Alt` no lugar do `Mod5` do Niri.
+volume, microfone e brilho usam `Super+Alt`.
 
 ## nixpkgs ou flake oficial
 

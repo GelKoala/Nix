@@ -14,7 +14,7 @@ in
         programs.xwayland.enable = lib.mkDefault true;
         home-manager.sharedModules = [ homeModule ];
 
-        # Preserva a sessão ativa durante rebuilds, assim como no Niri.
+        # Preserva a sessão ativa durante rebuilds.
         systemd.user.services.umbriel = {
           stopIfChanged = false;
         };

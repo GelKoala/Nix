@@ -24,7 +24,7 @@
         options.revachol.appearance = {
           theme = lib.mkOption {
             type = lib.types.enum themes;
-            default = "darkthrone";
+            default = "gkl1";
             description = "Paleta Base16 compartilhada, pelo nome do YAML em appearance/_themes, sem a extensão. Cada host pode sobrescrever o padrão.";
           };
         };
@@ -111,10 +111,10 @@
 
             # Qt: mantém qtct/Kvantum para aplicar a aparência do Stylix.
             qt.platform = "qtct";
+            kde.enable = false;
 
-            # Navegadores que mantêm sua própria aparência.
+            # Firefox mantém sua própria aparência.
             firefox.enable = false;
-            zen-browser.enable = false;
           };
         };
       };

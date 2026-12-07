@@ -77,7 +77,6 @@ in
           prismlauncher
           protontricks
           wine
-          mission-center
           htop
           evtest
           jstest-gtk

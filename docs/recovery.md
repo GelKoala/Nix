@@ -125,7 +125,7 @@ substituídos depois da conferência.
    ```
 
 5. Após reiniciar e testar o login, restaure documentos e dados dos aplicativos.
-   O ReGreet permite escolher Niri, Umbriel ou Plasma e grava a escolha.
+   Escolha Umbriel no ReGreet se for preciso selecionar uma sessão.
 
 Caso o wrapper ainda não esteja instalado, use o Restic diretamente com os
 caminhos de `repository` e `.keys/restic`, acessíveis ao root. O repositório local

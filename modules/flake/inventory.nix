@@ -29,7 +29,7 @@ let
       configDirectory = mkOption {
         type = types.strMatching "/.*";
         default = "${config.revachol.inventory.user.homeDirectory}/.revachol";
-        description = "Cópia editável do repositório usada por Niri, Umbriel e revacholctl; mudar o caminho não move os arquivos.";
+          description = "Cópia editável do repositório usada pelo Umbriel e pelo revacholctl; mudar o caminho não move os arquivos.";
       };
     };
   };
