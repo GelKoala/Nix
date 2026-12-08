@@ -56,6 +56,7 @@ radius = 3
 
 [appearance.title_bar]
 mode = "negotiated"
+font = "fira code 11"
 height = 25
 button_size = 15
 button_glyph = "always"

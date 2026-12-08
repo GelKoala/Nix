@@ -110,10 +110,46 @@ substituídos depois da conferência.
 
 ## Reinstalar ou migrar
 
-1. Instale o NixOS, monte o disco de backup e recupere a cópia do repositório.
-2. Confira o hardware gerado e os UUIDs. Uma máquina ou disco novo recebe suas
-   próprias definições em `hosts/`; preserve as versões de compatibilidade dos
-   dados restaurados.
+### Instalação nova a partir do GitHub
+
+Depois de preparar os discos, inicie o NixOS live em UEFI e monte a raiz em
+`/mnt`, a partição EFI em FAT em `/mnt/boot` e o disco de dados em
+`/mnt/storage`. Use as partições montadas para conferir se escolheu os três
+destinos antes de executar:
+
+```sh
+sudo nix --extra-experimental-features 'nix-command flakes' run github:GelKoala/Nix#install-desktop
+```
+
+O instalador usa a revisão publicada no GitHub, gera
+`modules/hosts/_desktop/hardware.local.nix` com os discos montados e instala o
+desktop. Ele cria `Jogos`, `Projetos`, `Media` e `Estudo` no disco de dados
+quando essas pastas ainda não existem. Informe a senha da conta `gelkola`
+quando solicitada. A cópia editável fica em `~/.revachol`.
+
+O arquivo `hardware.local.nix` fica fora do Git. Depois do primeiro boot, use
+`revacholctl switch` ou uma referência `path:` para a cópia editável, que inclui
+o arquivo com os UUIDs novos. O Home Manager cria estes links:
+
+| Caminho no home | Destino |
+| --- | --- |
+| `~/Games/Storage` | `/storage/Jogos` |
+| `~/Games/Steam/Local` | `~/.local/share/Steam/steamapps` |
+| `~/Games/Steam/Storage` | `/storage/Jogos/Steam/steamapps` |
+| `~/Projects/Storage` | `/storage/Projetos` |
+| `~/Media/Storage` | `/storage/Media` |
+| `~/Estudo/Storage` | `/storage/Estudo` |
+
+Reponha os dados pessoais a partir da sua cópia, inclusive as bibliotecas
+de jogos e os wallpapers em `/storage/Media/Wallpapers`. Os links do Steam
+passam a abrir quando as bibliotecas correspondentes estiverem no lugar.
+
+### Sistema já instalado ou restauração manual
+
+1. Monte o disco de backup e recupere a cópia do repositório.
+2. Confira o hardware gerado e os UUIDs. Para os discos montados no sistema
+   novo, use `nixos-generate-config --show-hardware-config` para obter o
+   conteúdo de `modules/hosts/_desktop/hardware.local.nix`.
 3. Confirme `configDirectory`, o diretório de estudo e o destino do backup no host.
 4. Avalie e construa a configuração antes de ativar:
 

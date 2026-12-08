@@ -15,7 +15,9 @@
     # A instalação e as preferências de cada app ficam em modules/apps.
     apps = {
       browser = "helium.desktop";
+      secondaryBrowser = "librewolf.desktop";
       fileManager = "dev.noctalia.luciole.desktop";
+      codeEditor = "dev.zed.Zed.desktop";
       pdf = "sioyek.desktop";
       imageViewer = "swayimg.desktop";
       mediaPlayer = "mpv.desktop";

@@ -3,3 +3,4 @@
 *.qcow2
 /.direnv/
 __pycache__/
+/modules/hosts/_desktop/hardware.local.nix

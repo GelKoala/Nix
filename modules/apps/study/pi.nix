@@ -8,6 +8,7 @@
       ...
     }:
     let
+      inherit (config.revachol.pi) mountPoint;
       workspace = config.revachol.pi.directory;
       json = pkgs.formats.json { };
 
@@ -89,10 +90,17 @@
       };
     in
     {
-      options.revachol.pi.directory = lib.mkOption {
-        type = lib.types.str;
-        default = "${config.xdg.userDirs.documents}/Estudo";
-        description = "Diretório de estudo e do projeto de aprendizagem do Pi.";
+      options.revachol.pi = {
+        directory = lib.mkOption {
+          type = lib.types.str;
+          default = "${config.xdg.userDirs.documents}/Estudo";
+          description = "Diretório de estudo e do projeto de aprendizagem do Pi.";
+        };
+        mountPoint = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Montagem que deve estar disponível para preparar o projeto de estudo.";
+        };
       };
 
       config = {
@@ -105,6 +113,9 @@
         };
 
         home.activation.piLearningProject = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          ${lib.optionalString (mountPoint != null) ''
+            if ${lib.getExe' pkgs.util-linux "mountpoint"} -q -- ${lib.escapeShellArg mountPoint}; then
+          ''}
           workspace=${lib.escapeShellArg workspace}
           target="$workspace/.pi"
 
@@ -170,6 +181,7 @@
             run ln -sT -- "${resources}/$resource" "$resourceTarget"
           done
           unset -f piBackupEntry
+          ${lib.optionalString (mountPoint != null) "fi"}
         '';
       };
     };

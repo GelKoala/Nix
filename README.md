@@ -15,6 +15,7 @@ o mesmo `flake.nix` e `flake.lock`.
 | Adicionar um app pessoal | [Lista de pacotes](modules/apps/packages.nix) para apps sem preferências declarativas. As preferências dos apps configurados ficam em [apps](modules/apps). |
 | Atalhos e ajustes do Umbriel | [TOML editável](modules/desktop/_umbriel/config.toml). [Guia do Umbriel](docs/umbriel.md#configuração-editável) |
 | Wallpapers e widgets desta máquina | [Noctalia do desktop](modules/hosts/_desktop/noctalia.toml). |
+| Links para jogos, projetos, mídia e estudo | [Desktop](modules/hosts/desktop.nix), bloco `home.file`. |
 | Local da cópia editável usada pelo Umbriel e pelo `revacholctl` | [Desktop](modules/hosts/desktop.nix), `configDirectory`. |
 | Projeto de estudo do Pi | [Desktop](modules/hosts/desktop.nix), `revachol.pi.directory` no Home Manager. O projeto guarda registros em `Registro/` e visuais em `viz/`. |
 | Relatórios do MangoHud | [Desktop](modules/hosts/desktop.nix), `programs.mangohud.settings.output_folder` no Home Manager. Use Shift esquerdo + F2 para iniciar ou encerrar a captura. |
@@ -32,10 +33,11 @@ arquivos editáveis, use o Git ou o backup. [Sessões e dados locais](docs/manut
 
 ### Aplicativos padrão
 
-O inventário define Helium para `Mod+B` e links web, Luciole para `Mod+E` e
-pastas, Foot para `Mod+T`, Swayimg para `Mod+I` e imagens, mpv para `Mod+M` e
-arquivos de mídia, e Sioyek para PDFs. O comando `default-browser https://example.org`
-abre a URL no navegador padrão.
+O inventário define Helium para `Mod+B` e links web, com LibreWolf como segunda
+opção. Luciole abre pastas e atende a `Mod+E`. Foot fica em `Mod+T`, Swayimg
+abre imagens e atende a `Mod+I`, e mpv abre áudio e vídeo e atende a `Mod+M`.
+Sioyek abre PDFs e Zed abre texto simples e formatos comuns de código.
+O comando `default-browser https://example.org` abre a URL no navegador padrão.
 [Inventário](modules/hosts/user.nix) · [Atalhos e associações](modules/apps/default-apps.nix)
 
 ## Organização
@@ -86,6 +88,21 @@ revacholctl diff --cores 6 --max-jobs 1
 esse resultado com o sistema local em execução. Use `REVACHOL_HOST` para
 escolher uma máquina e `REVACHOL_DIR` para escolher outra cópia da configuração.
 [Atualizações](docs/manutencao.md#atualizações) · [Primeira ativação](docs/manutencao.md#verificações-e-primeira-ativação)
+
+## Reinstalar o desktop
+
+No NixOS live em modo UEFI, monte a raiz em `/mnt`, a EFI em `/mnt/boot` e o
+SSD de dados em `/mnt/storage`. A partir daí a instalação do repositório e a
+preparação da conta são feitas com um comando:
+
+```sh
+sudo nix --extra-experimental-features 'nix-command flakes' run github:GelKoala/Nix#install-desktop
+```
+
+O instalador detecta os novos UUIDs, deixa a cópia editável em `~/.revachol`
+e pede a senha da conta. Após reiniciar, use `revacholctl switch` para incluir
+o hardware local nos próximos rebuilds.
+[Montagens, links e recuperação de dados](docs/recovery.md#reinstalar-ou-migrar)
 
 ## Guias
 

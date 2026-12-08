@@ -1,4 +1,10 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  self,
+  ...
+}:
 let
   inventory = config.revachol.inventory;
   host = inventory.hosts.desktop;
@@ -7,6 +13,7 @@ let
   md = modules.nixos;
   hm = modules.homeManager;
   cachyosKernels = inputs.nix-cachyos-kernel.legacyPackages.${host.system};
+  storage = "/storage";
 in
 {
   revachol.inventory.hosts.desktop = {
@@ -38,16 +45,17 @@ in
       md.containers
       md.gaming
       md.backups
-      ({ config, lib, ... }: {
-        # Disco de dados já existente nesta máquina.
-        fileSystems."/storage" = {
-          device = "/dev/disk/by-uuid/363af083-f816-44d5-95a6-f098aef4d67c";
-          fsType = "btrfs";
-          options = [
-            "defaults"
-            "nofail"
-          ];
-        };
+      ({ config, lib, ... }:
+      let
+        desktopHome = config.home-manager.users.${user.username};
+      in
+      {
+        # O dispositivo vem do hardware desta instalação.
+        fileSystems.${storage}.options = [
+          "nofail"
+          "x-systemd.device-timeout=10s"
+        ];
+        systemd.services."home-manager-${user.username}".after = [ "storage.mount" ];
 
         nixpkgs.hostPlatform = host.system;
         boot.kernelPackages = cachyosKernels.linuxPackages-cachyos-latest;
@@ -79,11 +87,11 @@ in
           # Backup: destino, montagem necessária e dados adicionais protegidos.
           # Alterar o destino não move o repositório nem sua chave de recuperação.
           backup = {
-            directory = "/storage/Backup/NixOS/${host.flakeName}";
-            mountPoint = "/storage";
+            directory = "${storage}/Backup/NixOS/${host.flakeName}";
+            mountPoint = storage;
             extraPaths = [
-              "/storage/Estudo"
-              "/storage/Projetos"
+              "${storage}/Estudo"
+              "${storage}/Projetos"
             ];
           };
         };
@@ -96,9 +104,24 @@ in
           ];
           home.stateVersion = "25.11";
 
+          # Atalhos de navegação para as bibliotecas existentes e o disco de dados.
+          home.file = lib.mapAttrs (_: destination: {
+            source = desktopHome.lib.file.mkOutOfStoreSymlink destination;
+          }) {
+            "Games/Storage" = "${storage}/Jogos";
+            "Games/Steam/Local" = "${desktopHome.xdg.dataHome}/Steam/steamapps";
+            "Games/Steam/Storage" = "${storage}/Jogos/Steam/steamapps";
+            "Projects/Storage" = "${storage}/Projetos";
+            "Media/Storage" = "${storage}/Media";
+            "Estudo/Storage" = "${storage}/Estudo";
+          };
+
           # Projeto de estudo: notas, registros de sessões em Registro/ e visuais em viz/.
           # Alterar o caminho prepara o novo destino; as notas existentes não são movidas.
-          revachol.pi.directory = "/storage/Estudo/Revachol/2. Estudo/Aprendizado";
+          revachol.pi = {
+            directory = "${storage}/Estudo/Revachol/2. Estudo/Aprendizado";
+            mountPoint = storage;
+          };
 
           # Relatórios de desempenho do MangoHud, capturados com Shift esquerdo + F2.
           # A criação da pasta segue esta opção; os relatórios antigos não são movidos.
@@ -111,4 +134,29 @@ in
       })
     ];
   };
+
+  perSystem =
+    { pkgs, system, ... }:
+    lib.optionalAttrs (system == host.system) {
+      apps.install-desktop = {
+        type = "app";
+        meta.description = "Instala o desktop Revachol em discos já montados em /mnt";
+        program = lib.getExe (
+          pkgs.writeShellApplication {
+            name = "revachol-install-desktop";
+            runtimeInputs = [
+              pkgs.coreutils
+              pkgs.git
+              pkgs.util-linux
+            ];
+            text = ''
+              revision=${lib.escapeShellArg (self.rev or "")}
+              login=${lib.escapeShellArg user.username}
+              config_directory=${lib.escapeShellArg host.configDirectory}
+              ${builtins.readFile ./_desktop/install.sh}
+            '';
+          }
+        );
+      };
+    };
 }

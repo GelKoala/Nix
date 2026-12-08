@@ -19,6 +19,10 @@
     }:
     let
       apps = config.revachol.user.apps;
+      browsers = [
+        apps.browser
+        apps.secondaryBrowser
+      ];
       archiveManager = "org.kde.ark.desktop";
 
       # Abre a entrada instalada do aplicativo, com seus argumentos e integrações.
@@ -47,11 +51,27 @@
         mimeApps = {
           enable = true;
           defaultApplications = {
-            # Navegação e documentos.
-            "application/xhtml+xml" = apps.browser;
-            "text/html" = apps.browser;
-            "x-scheme-handler/http" = apps.browser;
-            "x-scheme-handler/https" = apps.browser;
+            # Navegação, com o navegador secundário como alternativa.
+            "application/xhtml+xml" = browsers;
+            "text/html" = browsers;
+            "x-scheme-handler/http" = browsers;
+            "x-scheme-handler/https" = browsers;
+
+            # Texto, código-fonte e arquivos de configuração.
+            "text/plain" = apps.codeEditor;
+            "text/x-csrc" = apps.codeEditor;
+            "text/x-c++src" = apps.codeEditor;
+            "text/x-python" = apps.codeEditor;
+            "text/x-shellscript" = apps.codeEditor;
+            "text/x-nix" = apps.codeEditor;
+            "text/rust" = apps.codeEditor;
+            "text/x-go" = apps.codeEditor;
+            "text/javascript" = apps.codeEditor;
+            "application/json" = apps.codeEditor;
+            "application/yaml" = apps.codeEditor;
+            "application/toml" = apps.codeEditor;
+
+            # Documentos PDF.
             "application/pdf" = apps.pdf;
 
             # Imagens.

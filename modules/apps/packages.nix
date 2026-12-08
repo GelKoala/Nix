@@ -4,7 +4,10 @@
   flake.modules.homeManager.applications =
     { pkgs, ... }:
     {
-      programs.sioyek.enable = true;
+      programs = {
+        sioyek.enable = true;
+        foot.enable = true;
+      };
 
       home.packages = with pkgs; [
         # Comunicação e contas.
@@ -26,8 +29,7 @@
         croc
         ntfs3g
 
-        # Terminal e diagnóstico.
-        foot
+        # Diagnóstico.
         wev
         hello
       ];
