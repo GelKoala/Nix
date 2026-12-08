@@ -4,3 +4,4 @@
 /.direnv/
 __pycache__/
 /modules/hosts/_desktop/hardware.local.nix
+diagnostics/cyberpunk-2077/
