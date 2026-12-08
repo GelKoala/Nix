@@ -1,5 +1,0 @@
-captura,hora_jogo,graficos,densidade,fps,frametime_ms,gpu_pct,gpu_mhz,gpu_w,gpu_edge_c,gpu_junction_c,gpu_flag_power,cpu_pct,cpu_mhz,cpu_c,vram_gib,ram_gib,avg_hud,fps_1pct_hud
-1,12:27,Baixo,Alta,82,12.2,67,1780,62.4,56,60,0,64,4100,68,6.0,12.8,137,47
-2,12:29,Ultra,Alta,73,13.7,80,3129,148,61,77,1,66,4100,66,6.4,12.7,141,59
-3,12:31,Baixo,Baixa,100,10.0,70,3008,84.2,61,67,1,65,4100,65,6.0,12.7,126,56
-4,12:36,Ultra,Baixa,87,11.5,96,2965,150,64,79,1,58,4100,64,6.6,12.7,134,57
